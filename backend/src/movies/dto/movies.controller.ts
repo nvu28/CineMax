@@ -1,0 +1,26 @@
+import { Controller, Get } from "@nestjs/common";
+import { TmdbService } from "./tmdb.service";
+import { MoviesService } from "./movies.service";
+
+@Controller('movies')
+export class MoviesController{
+    constructor(private readonly tmdb:TmdbService,
+        private readonly movieservice:MoviesService
+    ){
+    }
+    @Get('test')
+    async test(){
+      const popular = await this.tmdb.getDetail('tv',10)
+      return popular;
+    }
+    @Get('tvpopular')
+    async popular(){
+        const popular = await this.movieservice.getPopular("tv")
+        return popular;
+    }
+    @Get('trending')
+    async trending(){
+        const trending = await this.tmdb.getTrending("tv","week")
+        return trending;
+    }
+}
