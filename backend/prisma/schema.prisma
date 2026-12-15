@@ -1,0 +1,380 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ========================================
+// ENUMS
+// ========================================
+
+enum MediaType {
+  MOVIE
+  TV
+}
+
+enum TrailerStatus {
+  PENDING
+  AVAILABLE
+  NOT_FOUND
+  CHECK_ERROR
+}
+
+enum VideoType {
+  TRAILER
+  TEASER
+}
+
+enum CreditType {
+  CAST
+  CREW
+}
+
+enum CollectionSource {
+  TMDB
+  MANUAL
+  SYSTEM
+}
+
+enum SyncStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+enum ReviewAction {
+  TRAILER_FOUND
+  TRAILER_MISSING
+  TRAILER_UPDATED
+  TRAILER_REMOVED
+  MANUAL_REVIEW
+}
+
+// ========================================
+// MEDIA
+// ========================================
+
+model Media {
+  id Int @id @default(autoincrement())
+
+  tmdbId    Int
+  mediaType MediaType
+
+  title         String
+  originalTitle String?
+  overview      String? @db.Text
+  tagline       String?
+
+  posterPath       String?
+  backdropPath     String?
+  originalLanguage String?
+
+  releaseDate  DateTime? @db.Date
+  firstAirDate DateTime? @db.Date
+  lastAirDate  DateTime? @db.Date
+
+  runtimeMinutes        Int?
+  episodeRuntimeMinutes Int?
+  numberOfSeasons       Int?
+  numberOfEpisodes      Int?
+
+  status   String?
+  homepage String?
+  imdbID   String?
+
+  popularity  Float @default(0)
+  voteAverage Float @default(0)
+  voteCount   Int   @default(0)
+
+  isAdult  Boolean @default(false)
+  isActive Boolean @default(true)
+
+  trailerStatus      TrailerStatus @default(PENDING)
+  nextTrailerCheckAt DateTime?
+
+  lastSyncedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  genres      MediaGenre[]
+  countries   MediaCountry[]
+  trailers    Trailer[]
+  credits     MediaCredit[]
+  collections CollectionMedia[]
+  syncLogs    SyncLog[]
+  reviewLogs  MediaReviewLog[]
+
+  @@unique([tmdbId, mediaType])
+  @@index([mediaType, popularity])
+  @@index([mediaType, voteAverage])
+  @@index([trailerStatus, nextTrailerCheckAt])
+}
+
+// ========================================
+// GENRE
+// ========================================
+
+model Genre {
+  id        Int       @id @default(autoincrement())
+  tmdbId    Int
+  mediaType MediaType
+  name      String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  media MediaGenre[]
+
+  @@unique([tmdbId, mediaType])
+  @@index([name])
+}
+
+// ========================================
+// MEDIA - GENRE
+// ========================================
+
+model MediaGenre {
+  mediaId Int
+  genreId Int
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([mediaId, genreId])
+  @@index([genreId])
+}
+
+// ========================================
+// COUNTRY
+// ========================================
+
+model Country {
+  id   Int    @id @default(autoincrement())
+  code String @unique
+  name String
+
+  createdAt DateTime @default(now())
+
+  media MediaCountry[]
+}
+
+// ========================================
+// MEDIA - COUNTRY
+// ========================================
+
+model MediaCountry {
+  mediaId   Int
+  countryId Int
+
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  country Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@id([mediaId, countryId])
+  @@index([countryId])
+}
+
+// ========================================
+// TRAILER
+// ========================================
+
+model Trailer {
+  id          Int    @id @default(autoincrement())
+  tmdbVideoId String @unique
+
+  mediaId Int
+
+  key  String
+  name String?
+  site String    @default("YouTube")
+  type VideoType
+
+  isOfficial Boolean @default(false)
+  isPrimary  Boolean @default(false)
+
+  publishedAt DateTime?
+  language    String?
+  countryCode String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([mediaId, isPrimary])
+  @@index([mediaId, type])
+}
+
+// ========================================
+// PERSON
+// ========================================
+
+model Person {
+  id     Int @id @default(autoincrement())
+  tmdbId Int @unique
+
+  name        String
+  profilePath String?
+  biography   String? @db.Text
+
+  birthday DateTime? @db.Date
+  deathday DateTime? @db.Date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  credits MediaCredit[]
+}
+
+// ========================================
+// MEDIA CREDIT
+// ========================================
+
+model MediaCredit {
+  id Int @id @default(autoincrement())
+
+  mediaId  Int
+  personId Int
+
+  tmdbCreditId String?    @unique
+  creditType   CreditType
+
+  job          String?
+  character    String?
+  department   String?
+  displayOrder Int?
+
+  media  Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([personId])
+  @@index([mediaId, creditType])
+}
+
+// ========================================
+// COLLECTION
+// ========================================
+
+model Collection {
+  id    Int    @id @default(autoincrement())
+  slug  String @unique
+  title String
+
+  mediaType MediaType?
+  source    CollectionSource @default(TMDB)
+
+  region   String?
+  language String?
+
+  isActive     Boolean   @default(true)
+  lastSyncedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items CollectionMedia[]
+}
+
+// ========================================
+// COLLECTION - MEDIA
+// ========================================
+
+model CollectionMedia {
+  id Int @id @default(autoincrement())
+
+  collectionId Int
+  mediaId      Int
+
+  position Int
+  addedAt  DateTime @default(now())
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  media      Media      @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, mediaId])
+  @@unique([collectionId, position])
+  @@index([mediaId])
+}
+
+// =======================================
+// MEDIASYNC
+// =======================================
+
+model MediaSync{
+  id Int   @id @default(autoincrement())
+
+  mediaType  MediaType
+  status     SyncStatus  @default(RUNNING)
+
+  source    String
+  startPage  Int
+  endPage    Int
+
+  totalFetched  Int @default(0)
+  totalCreated  Int @default(0)
+  totalUpdated  Int @default(0)
+  totalFailed  Int @default(0)
+
+  errorMessage  String? @db.Text
+
+  startAt   DateTime  @default(now())
+  completedAt  DateTime?
+
+  syncLogs  SyncLog[]
+
+  @@index([mediaType,status])
+  @@index([startAt])
+ }
+
+
+// ========================================
+// SYNC LOG
+// ========================================
+
+model SyncLog {
+  id Int @id @default(autoincrement())
+
+  mediaId    Int?
+  mediaSyncId  Int?
+  entityType String
+  externalId Int?
+
+  status  SyncStatus @default(RUNNING)
+  message String?    @db.Text
+
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  media Media? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  mediaSync  MediaSync? @relation(fields: [mediaSyncId],references: [id],onDelete: SetNull)
+
+
+  @@index([mediaSyncId])
+  @@index([status, startedAt])
+  @@index([mediaId])
+}
+
+// ========================================
+// MEDIA REVIEW LOG
+// ========================================
+
+model MediaReviewLog {
+  id Int @id @default(autoincrement())
+
+  mediaId Int
+
+  action      ReviewAction
+  description String?      @db.Text
+
+  oldStatus TrailerStatus?
+  newStatus TrailerStatus?
+
+  createdAt DateTime @default(now())
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([mediaId, createdAt])
+}

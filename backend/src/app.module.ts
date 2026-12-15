@@ -2,8 +2,14 @@ import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { MoviesModule } from './movies/dto/movies.module';
+import { MoviesModule } from './movies/movies.module';
 import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from './prisma/prisma.module';
+import { GenresModule } from './genres/genres.module';
+import { CollectionsModule } from './collections/collections.module';
+import { PersonModule } from './person/person.module';
+import { TrailersModule } from './trailers/trailers.module';
+import { CountriesModule } from './countries/countries.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -20,7 +26,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'backend',
     }),
-    MoviesModule
+    MoviesModule,
+    PrismaModule,
+    GenresModule,
+    CollectionsModule,
+    PersonModule,
+    TrailersModule,
+    CountriesModule
   ],
   
   controllers: [AppController],

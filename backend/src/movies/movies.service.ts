@@ -1,0 +1,236 @@
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { TmdbService } from "./tmdb.service";
+import { TmdbCountry, TmdbGenre, TmdbMovie, TmdbMovieDetail, TmdbVideo } from "../interface/tmdb.interface";
+import { PrismaService } from "../prisma/prima.service";
+import { PersonService } from "../person/person.service";
+import { TrailersService } from "../trailers/trailer.service";
+
+
+@Injectable()
+export class MoviesService{
+    constructor(private readonly tmdb:TmdbService,
+        private readonly prisma:PrismaService,
+        private readonly personService:PersonService,
+        private readonly trailersService:TrailersService
+    ){
+    }
+//     private regionNames = new Intl.DisplayNames(["vi"], {
+//     type: "region",
+//          });
+//     private validateType(type:string){
+//         if(!['movie','tv'].includes(type)){
+//             throw new BadRequestException("Type phải là movie hoặc tv")
+//         }
+//     }
+//     private getCountryName(code:string) {
+//     return this.regionNames.of(code);
+// }
+//     async getPopular(type:string,page=1){
+        
+//         this.validateType(type)
+//         let result =[];
+//         let currentpage=page;
+//         const genreResponse= await this.tmdb.getGenres(type);
+//         const genreList:TmdbGenre[] = genreResponse.genres;
+//         while(currentpage<page+20){
+//             console.log(`Đang lấy trang ${currentpage}`);
+//             const movieResponse = await this.tmdb.getPopular(type,currentpage);
+//             console.log(`Trang ${currentpage}: ${movieResponse.results.length} phim`);
+//             const movies=movieResponse.results;
+//             if(!movies||movies.length===0) break;
+//             for (let i=0;i<movies.length;i+=5){
+//                 const batch=movies.slice(i,i+5);
+//                 const trailerResults = await Promise.all(batch.map(async(movie:TmdbMovie)=>{
+//                      try{
+//                     const videoResponse=await this.tmdb.getVideos(type,movie.id);
+//                     console.log(`Đang lấy video phim ${movie.id}`);
+//                    const trailer =videoResponse.results.find(
+//                     (video)=>{
+//                         return video.type==='Trailer'&&
+//                         video.site==='YouTube'&&video.key
+//                     }
+//                    );
+//                    let number_of_episodes=null;
+//                     if (type === 'tv') {
+//                 const detail = await this.tmdb.getDetail(
+//                     type,
+//                     movie.id,
+//                 );
+
+//                 number_of_episodes = detail.number_of_episodes;
+//             }
+//                   return trailer?{...movie,trailer,number_of_episodes}:null;
+// }
+//                 catch(e){
+//                     console.log(`Không lấy được video của phim ${movie.id} `)
+//                 }
+//                 }))
+              
+//      result.push(...trailerResults.filter(Boolean))
+//         }
+//            currentpage++;
+//     }
+//     return result.map((movie)=>({
+//              id:movie.id,
+//              title: movie.name||movie.title,
+//              backdrop:this.tmdb.getImage(
+//                 movie.backdrop_path,
+//                 'w1280',
+//              ),
+//              poster:this.tmdb.getImage(
+//                 movie.poster_path,
+//                 'w342'
+//              ),
+//              overview:movie.overview,
+//              vote:movie.vote_average,
+//              year:(
+//                 movie.release_date||
+//                 movie.first_air_date||""
+//              ).split("-")[0],
+//              genres:movie.genre_ids.map(
+//                 (id:number)=>genreList.find((genre)=>genre.id===id)?.name,
+//              ).filter(Boolean),
+//              country:this.getCountryName(movie.origin_country)||[],
+//              episodes:movie.number_of_episodes ?? null
+//     }))
+// }
+            async syncMedia(type:'movie'|'tv',page=1){
+                const response = await this.tmdb.getPopular(type,page);
+                const medias:TmdbMovie[] = response.results;
+                const mediaType=type==='movie'?'MOVIE':'TV';
+
+                await Promise.allSettled(
+                    medias.map(async (media)=>{
+                    const detail:TmdbMovieDetail=await this.tmdb.getDetails(type,media.id)
+                    const genres = await this.prisma.genre.findMany({
+                        where:{
+                            tmdbId:{
+                                in:detail.genres.map((genre)=>genre.id),
+                            },
+                            mediaType,
+                        },
+                        select:{
+                            id:true,
+                        }
+                    });
+                    const countries = await this.prisma.country.findMany({
+                        where:{
+                            code:{
+                                in: detail.production_countries.map(
+                                    (country)=>country.iso_3166_1
+                                ),
+                            },
+                        },
+                        select:{
+                            id:true
+                        }
+                    });
+                    const mediaData={
+                        title: media.title??media.name??"Unknown",
+
+                        originalTitle:media.original_title??media.original_name??null,
+                        overview:media.overview||null,
+
+                        posterPath:media.poster_path,
+                        backdropPath:media.backdrop_path,
+
+                        originalLanguage:media.original_language,
+
+                        runtimeMinutes: type === "movie"
+                        ? detail.runtime ?? null
+                        : detail.episode_run_time?.[0] ?? null,
+
+                        numberOfEpisodes: type === "tv"
+                        ? detail.number_of_episodes ?? null
+                        : null,
+
+                        numberOfSeasons: type === "tv"
+                        ? detail.number_of_seasons ?? null
+                        : null,
+                        episodeRuntimeMinutes: type === "tv"
+                        ? detail.episode_run_time?.[0] ?? null
+                        : null,
+
+                        releaseDate:media.release_date?new Date(media.release_date):null,
+                        firstAirDate:media.first_air_date?new Date(media.first_air_date):null,
+                        popularity:media.popularity??0,
+                        voteAverage:media.vote_average??0,
+                        voteCount:media.vote_count??0,
+
+                        isAdult:media.adult??false
+                    };
+
+                   const saveMedia=await this.prisma.media.upsert({
+                    where:{
+                        tmdbId_mediaType:{
+                            tmdbId:media.id,
+                            mediaType,
+                        },
+                    },
+                    create:{
+                        tmdbId:media.id,
+                        mediaType,
+                        ...mediaData,
+
+                        genres:{
+                            create:genres.map((genre)=>({
+                                genre:{
+                                    connect:{
+                                        id:genre.id,
+                                    },
+                                },
+                            })),
+                        },
+                        countries:{
+                            create:countries.map((country)=>({
+                              country:{
+                                connect:{
+                                    id:country.id
+                                }
+                              }
+                            }))
+                        }
+                    },
+                    update:{
+                        ...mediaData,
+                        genres:{
+                            deleteMany:{
+
+                            },
+                            create:genres.map((genre)=>({
+                                genre:{
+                                    connect:{
+                                        id:genre.id
+                                    },
+                                },
+                            })),
+                        },
+                        countries:{
+                            deleteMany:{
+
+                            },
+                            create:
+                                countries.map((country)=>({
+                                    country:{
+                                        connect:{
+                                            id:country.id
+                                        }
+                                    }
+                                }))
+                            
+                        }
+                    },
+                   });
+                  await this.trailersService.syncTrailer(saveMedia.id);
+                  await this.personService.syncPerson(saveMedia.id,type,media.id)
+                  return saveMedia;
+                    }),
+                );
+                return {
+                    message:"Đồng bộ phim thành công",
+                    type,
+                    total:medias.length
+                }
+
+            }
+}
