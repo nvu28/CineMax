@@ -1,10 +1,11 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prima.service";
-import { TmdbService } from "../movies/tmdb.service";
+import { TmdbService } from "../tmdb/tmdb.service";
 
 @Injectable()
 export class TrailersService{
-    constructor(private readonly prisma:PrismaService,private readonly tmdb:TmdbService){}
+    constructor(private readonly prisma:PrismaService,private readonly tmdb:TmdbService){
+    }
      async syncTrailer(mediaId:number){
                 const media = await this.prisma.media.findUnique({
                     where:{

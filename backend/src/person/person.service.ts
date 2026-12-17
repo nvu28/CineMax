@@ -1,10 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prima.service";
-import { TmdbService } from "../movies/tmdb.service";
+import { TmdbService } from "../tmdb/tmdb.service";
 
-Injectable()
+@Injectable()
 export class PersonService{
-    constructor(private readonly prisma:PrismaService,private readonly tmdb:TmdbService){}
+    constructor(private readonly prisma:PrismaService,private readonly tmdb:TmdbService){
+    }
       async syncPerson(mediaId:number,type:'movie'|'tv',tmdbId:number){
                 const credits= await this.tmdb.getCredits(type,tmdbId);
                 const allPeople=[

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Header from "@/app/Component/Header/Header"
+import Header from "@/app/Component/Home/Home"
 import { Qwigley } from "next/font/google";
+import Home from "@/app/Component/Home/Home";
 
 const qwigley = Qwigley({
   subsets: ["latin"],
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       
       <body className="min-h-full flex flex-col bg-black">
-      <Header></Header>
+      <Home></Home>
       {children}
       </body>
     </html>

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prima.service";
-import { TmdbService } from "../movies/tmdb.service";
+import { TmdbService } from "../tmdb/tmdb.service";
 import { TmdbCountry } from "../interface/tmdb.interface";
 
 @Injectable()

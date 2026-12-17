@@ -14,7 +14,18 @@
   --shadow-3xl: 0 35px 35px rgba(0,0,0,0.25);
   --font-qwigley:var(--font-qwigley);
 }
+@keyframes fade {
+    from {
+        opacity: 0.75;
+    }
+    to {
+        opacity: 1;
+    }
+}
 
+.animate-fade {
+    animation: fade 1.5s ease-in-out;
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;

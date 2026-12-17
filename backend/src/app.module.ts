@@ -10,6 +10,7 @@ import { CollectionsModule } from './collections/collections.module';
 import { PersonModule } from './person/person.module';
 import { TrailersModule } from './trailers/trailers.module';
 import { CountriesModule } from './countries/countries.module';
+import { TmdbModule } from './tmdb/tmdb.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -32,7 +33,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     CollectionsModule,
     PersonModule,
     TrailersModule,
-    CountriesModule
+    CountriesModule,
+    TmdbModule
   ],
   
   controllers: [AppController],

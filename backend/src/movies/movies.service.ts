@@ -1,9 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { TmdbService } from "./tmdb.service";
 import { TmdbCountry, TmdbGenre, TmdbMovie, TmdbMovieDetail, TmdbVideo } from "../interface/tmdb.interface";
 import { PrismaService } from "../prisma/prima.service";
 import { PersonService } from "../person/person.service";
 import { TrailersService } from "../trailers/trailer.service";
+import { TmdbService } from "../tmdb/tmdb.service";
 
 
 @Injectable()
@@ -233,4 +233,95 @@ export class MoviesService{
                 }
 
             }
+            async getCountryMedia(country:string){
+                const movie = await this.prisma.media.findMany({
+                    take:24,
+                    where:{
+                        isActive:true,
+                        countries:{
+                            some:{
+                                country:{code:country}
+                            }
+                        }
+                    },
+                    select:{
+                        id:true,
+                        title:true,
+                        overview:true,
+                        posterPath:true,
+                        backdropPath:true,
+                        releaseDate:true,
+                        firstAirDate:true,
+                        runtimeMinutes:true,
+                        numberOfEpisodes:true,
+                        popularity:true,
+                        voteAverage:true,
+                        countries:{
+                            select:{
+                                country:{
+                                    select:{
+                                        name:true,
+                                    }
+                                    
+                                }
+                            }
+                        },
+                        genres:{
+                            select:{
+                                genre:{
+                                    select:{
+                                        name:true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                })
+                return movie;            
+            }
+            async getGenresMedia(genre:string){
+                  const movie = await this.prisma.media.findMany({
+                    where:{
+                        isActive:true,
+                        genres:{
+                            some:{
+                                genre:{name:genre}
+                            }
+                        }
+                    },
+                    select:{
+                        id:true,
+                        title:true,
+                        overview:true,
+                        posterPath:true,
+                        backdropPath:true,
+                        releaseDate:true,
+                        firstAirDate:true,
+                        runtimeMinutes:true,
+                        numberOfEpisodes:true,
+                        popularity:true,
+                        voteAverage:true,
+                        genres:{
+                            select:{
+                                genre:{
+                                    select:{
+                                        name:true,
+                                    }
+                                    
+                                }
+                            }
+                        },
+                        countries:{
+                            select:{
+                                country:{
+                                    select:{name:true}
+                                    
+                                }
+                            }
+                        }
+                    }
+                })
+                return movie;   
+            }
+
 }

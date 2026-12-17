@@ -260,7 +260,7 @@ model MediaCredit {
 
 model Collection {
   id    Int    @id @default(autoincrement())
-  slug  String @unique
+  slug  String 
   title String
 
   mediaType MediaType?
@@ -276,6 +276,11 @@ model Collection {
   updatedAt DateTime @updatedAt
 
   items CollectionMedia[]
+
+  @@unique([slug, mediaType])
+
+
+
 }
 
 // ========================================

@@ -1,7 +1,9 @@
+import { Prisma } from "../generated/prisma/client";
+
 interface CollectionConfig {
     title: string;
     countryCode?: string;
-    orderBy: Record<string, "asc" | "desc">[];
+     orderBy: Prisma.MediaOrderByWithRelationInput[];
 }
 
 export const collectionConfigs: Record<string, CollectionConfig> = {

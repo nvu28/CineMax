@@ -4,11 +4,12 @@ import { TrailersService } from "./trailer.service";
 import { PrismaService } from "../prisma/prima.service";
 import { MoviesModule } from "../movies/movies.module";
 import { HttpModule } from "@nestjs/axios";
-import { TmdbService } from "../movies/tmdb.service";
+import { TmdbModule } from "../tmdb/tmdb.module";
 
 @Module({
-    imports:[HttpModule],
+    imports:[HttpModule,TmdbModule],
     controllers:[TrailersController],
-    providers:[TrailersService,TmdbService],
+    providers:[TrailersService],
+    exports:[TrailersService]
 })
 export class TrailersModule{}

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prima.service";
-import { TmdbService } from "../movies/tmdb.service";
+import { TmdbService } from "../tmdb/tmdb.service";
 import { TmdbGenre } from "../interface/tmdb.interface";
 
 @Injectable()
@@ -15,6 +15,7 @@ export class GenresService{
         const genres=response.genres;
 
         await Promise.all(genres.map((genre)=>{
+             const name = genre.name.replace(/^Phim\s+/i, "");
             return this.prisma.genre.upsert({
                 where:{
                     tmdbId_mediaType:{
@@ -23,12 +24,12 @@ export class GenresService{
                       },
                 },
                 update:{
-                    name:genre.name
+                   name,
                 },
                 create:{
                     tmdbId:genre.id,
                     mediaType: type==="movie"?"MOVIE":"TV",
-                    name:genre.name
+                    name,
                 },
                 }); 
     }
