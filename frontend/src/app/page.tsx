@@ -1,5 +1,5 @@
-import Image from "next/image";
+import Home from "@/app/Component/Home/Home"
 
-export default function Home() {
-
+export default function Page() {
+     return <Home></Home>
 }
