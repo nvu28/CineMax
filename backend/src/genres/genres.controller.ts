@@ -13,4 +13,8 @@ export class GenresController{
     getGenres(@Param('type') type:'MOVIE'|'TV'){
         return this.genresService.GetGenres(type)
     }
+    @Get('getall/:type')
+    getAllGenre(@Param('type') type:'MOVIE'|"TV"){
+        return this.genresService.GetAllGenre(type)
+    }
 }

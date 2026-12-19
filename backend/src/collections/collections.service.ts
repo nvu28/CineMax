@@ -28,7 +28,6 @@ export class CollectionsService{
         isActive: true,
         trailerStatus: 'AVAILABLE' as const,
 
-        // Đảm bảo có video YouTube hợp lệ
         trailers: {
             some: {
                 site: 'YouTube',
@@ -39,7 +38,6 @@ export class CollectionsService{
         },
     }
 
-        // Nếu Collection có điều kiện quốc gia
         if(config.countryCode){
                 where.countries= {
                     some: {
@@ -58,7 +56,7 @@ export class CollectionsService{
     const medias = await this.prisma.media.findMany({
         where,
         orderBy: config.orderBy,
-        take: 24,
+        take: 32,
         select: {
             id: true,
         },
@@ -122,11 +120,13 @@ export class CollectionsService{
         total: items.length,
     };
     }
-    async getCollection(slug: string) {
+    async getCollection(slug: string,type?:"tv"|"movie") {
+        const mediaType=type?type==="movie"?"MOVIE":"TV":undefined;
         const collections = await this.prisma.collection.findMany({
-        take:20,
+        take:32,
         where: {
             slug,
+            mediaType,
         },
         select: {
             items: {
@@ -151,6 +151,7 @@ export class CollectionsService{
                         posterPath:true,
                         backdropPath:true,
                         releaseDate:true,
+                        mediaType:true,
                         firstAirDate:true,
                         runtimeMinutes:true,
                         numberOfEpisodes:true,
@@ -420,9 +421,22 @@ const validMedias = results
 
 await this.prisma.$transaction(async (tx) => {
     if (items.length > 0) {
-        await tx.collectionMedia.createMany({
-            data: items,
-        });
+        await Promise.all(
+            items.map((item) =>
+                tx.collectionMedia.upsert({
+                    where: {
+                        collectionId_mediaId: {
+                            collectionId: item.collectionId,
+                            mediaId: item.mediaId,
+                        },
+                    },
+                    create: item,
+                    update: {
+                        position: item.position,
+                    },
+                })
+            )
+        );
     }
 
     await tx.collection.update({

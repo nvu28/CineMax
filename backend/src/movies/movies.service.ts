@@ -233,11 +233,56 @@ export class MoviesService{
                 }
 
             }
-            async getCountryMedia(country:string){
-                const movie = await this.prisma.media.findMany({
-                    take:24,
+            async getType(type?:"movie"|"tv"){
+                 const mediaType = type?type==="movie"?"MOVIE":"TV":undefined;
+                 const movie = await this.prisma.media.findMany({
+                    take:32,
                     where:{
                         isActive:true,
+                        ...(mediaType&&{mediaType}),
+                    },
+                    select:{
+                        id:true,
+                        title:true,
+                        overview:true,
+                        posterPath:true,
+                        backdropPath:true,
+                        releaseDate:true,
+                        mediaType:true,
+                        firstAirDate:true,
+                        runtimeMinutes:true,
+                        numberOfEpisodes:true,
+                        popularity:true,
+                        voteAverage:true,
+                        genres:{
+                            select:{
+                                genre:{
+                                    select:{
+                                        name:true,
+                                    }
+                                    
+                                }
+                            }
+                        },
+                        countries:{
+                            select:{
+                                country:{
+                                    select:{name:true}
+                                    
+                                }
+                            }
+                        }
+                    }
+                 })
+                 return movie;
+            }
+            async getCountryMedia(country:string,type?:'tv'|'movie'){
+                const mediaType=type?type==="movie"?"MOVIE":"TV":undefined;
+                const movie = await this.prisma.media.findMany({
+                    take:32,
+                    where:{
+                        isActive:true,
+                         ...(mediaType && { mediaType }),
                         countries:{
                             some:{
                                 country:{code:country}
@@ -253,6 +298,7 @@ export class MoviesService{
                         releaseDate:true,
                         firstAirDate:true,
                         runtimeMinutes:true,
+                        mediaType:true,
                         numberOfEpisodes:true,
                         popularity:true,
                         voteAverage:true,
@@ -279,10 +325,13 @@ export class MoviesService{
                 })
                 return movie;            
             }
-            async getGenresMedia(genre:string){
+            async getGenresMedia(genre:string,type?:'tv'|'movie'){
+                const mediaType = type?type==="movie"?"MOVIE":"TV":undefined;
                   const movie = await this.prisma.media.findMany({
+                    take:32,
                     where:{
                         isActive:true,
+                         ...(mediaType && { mediaType }),
                         genres:{
                             some:{
                                 genre:{name:genre}
@@ -290,12 +339,14 @@ export class MoviesService{
                         }
                     },
                     select:{
+
                         id:true,
                         title:true,
                         overview:true,
                         posterPath:true,
                         backdropPath:true,
                         releaseDate:true,
+                        mediaType:true,
                         firstAirDate:true,
                         runtimeMinutes:true,
                         numberOfEpisodes:true,
@@ -323,5 +374,49 @@ export class MoviesService{
                 })
                 return movie;   
             }
+        async getAllMedia(type?:"movie"|"tv"){
+                 const mediaType = type?type==="movie"?"MOVIE":"TV":undefined;
+                 const movie = await this.prisma.media.findMany({
+                    take:100,
+                    skip:40,
+                    where:{
+                        isActive:true,
+                        ...(mediaType&&{mediaType}),
+                    },
+                    select:{
+                        id:true,
+                        title:true,
+                        overview:true,
+                        posterPath:true,
+                        backdropPath:true,
+                        releaseDate:true,
+                        mediaType:true,
+                        firstAirDate:true,
+                        runtimeMinutes:true,
+                        numberOfEpisodes:true,
+                        popularity:true,
+                        voteAverage:true,
+                        genres:{
+                            select:{
+                                genre:{
+                                    select:{
+                                        name:true,
+                                    }
+                                    
+                                }
+                            }
+                        },
+                        countries:{
+                            select:{
+                                country:{
+                                    select:{name:true}
+                                    
+                                }
+                            }
+                        }
+                    }
+                 })
+                 return movie;
+            }    
 
 }

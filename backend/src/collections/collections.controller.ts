@@ -14,6 +14,12 @@ export class CollectionsController{
     ) {
     return this.collectionsService.getCollection(slug);
     }
+    @Get('sync/:type/:slug')
+    getMovieType(
+     @Param('slug') slug: string,@Param('type') type:"movie"|"tv"
+    ) {
+    return this.collectionsService.getCollection(slug,type);
+    }
     @Post("syncTrending/:type")
     syncTrending(@Param("type") type:"tv"|"movie"){
         return this.collectionsService.syncTrending(type)

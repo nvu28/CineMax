@@ -2,7 +2,7 @@
 import { use, useEffect, useState } from "react"
 import axios from "axios"
 import MovieSection from "@/app/Component/MovieSection/MovieSection.jsx"
-
+import Footer from "@/app/Component/Footer/Footer"
 
 export default function Home(){
 const[currentIndex,setCurrentIndex]=useState(0);
@@ -18,8 +18,7 @@ const [showSearch, setShowSearch] = useState(false);
 const [trending,setTrending]=useState([])
 const [tvmedia,setTvMedia]= useState([]);
 const [moviemedia,setMovieMedia]= useState([])
-const [koreanTv,setKoreanTv]= useState([])
-
+const [secret,setSecret]=useState([])
 const banner=hotMovies.slice(8,16);
    useEffect(() => {
         const handleScroll = () => {
@@ -28,118 +27,12 @@ const banner=hotMovies.slice(8,16);
 
         window.addEventListener("scroll", handleScroll);
 
-        // Kiểm tra vị trí cuộn ban đầu
         handleScroll();
 
         return () => {
             window.removeEventListener("scroll", handleScroll);
         };
     }, []);
-
-
-// useEffect(()=>{
-//     async function fetchPopularMovie(params) {
-//         let bannerMovie=[]
-       
-//         try{
-//              const genreResponse = await axios.get(
-//     "https://api.themoviedb.org/3/genre/tv/list",
-//     {
-//         params: {
-//             api_key: API_KEY,
-//             language: "vi-VN"
-//         }
-//     }
-// );
-// const genreList = genreResponse.data.genres;
-//             let page=1;
-//             while(bannerMovie.length<12){
-//             const response= await axios.get("https://api.themoviedb.org/3/tv/popular",
-//                 {params:{
-//                     api_key:API_KEY,
-//                     language:"vi-VN",
-//                     page:page
-//                 }}
-//             )
-//             const movies=response.data.results;
-//             const checkedMovies=await Promise.all(
-//                 movies.map(async (movie)=>{
-//                     const videoResponse = await axios.get(
-//                         `https://api.themoviedb.org/3/tv/${movie.id}/videos`,{
-//                             params:{
-//                                 api_key:API_KEY,
-//                                 language:"vi-VN"
-//                             }
-//                         }
-//                     );
-//                     const trailer = videoResponse.data.results.find(
-//                         video=>{
-//                            return video.site==="YouTube"&&video.type==="Trailer"
-//                         }
-//                     )
-//                     return trailer? {...movie,trailer}:null;
-//                 })
-//             )
-//             const filterMovie = checkedMovies.filter(Boolean);
-//             bannerMovie.push(...filterMovie)
-             
-         
-//             page++;
-
-//         }
-//         const formatMovie=bannerMovie.slice(0,6).map(filterMovie=>({
-//         id:filterMovie.id,
-//         backdrop:filterMovie.backdrop_path,
-//         genres:filterMovie.genre_ids.map(id=>
-//             genreList.find(genre=>genre.id===id)
-//         ).filter(Boolean),
-//         title:filterMovie.name,
-//         poster: filterMovie.poster_path,
-//         overview:filterMovie.overview,
-//         vote:filterMovie.vote_average,
-//         year:filterMovie.first_air_date.split("-")[0],
-//         episode:filterMovie.number_of_episodes,
-//         country:getCountryName(filterMovie.origin_country)
-//         }))
-      
-//         setPopularmovie(formatMovie)
-        
-//     }
-//         catch(error){
-//             console.log(error)
-//         }
-//     }
-//     fetchPopularMovie()
-// },[])
-// useEffect(()=>{
-//     if(!popularmovie[currentIndex]) return;
-//     const movie = popularmovie[currentIndex];
-//     async function fetchMovieDetail(params) {
-//          const response =await axios.get(`https://api.themoviedb.org/3/tv/${movie.id}`,{
-//         params:{
-//             api_key:API_KEY,
-//             language:"vi-VN"
-//         }
-//     });
-//     setMovieDetail(response.data)
-//     }
-//    fetchMovieDetail()
-// },[currentIndex,popularmovie])
-
-// async function fetchMovie(type,endpoint) {
-//     try{
-//         const response = await axios.get( `https://api.themoviedb.org/3/${type}/${endpoint}`,{
-//             params:{
-//                 api_key:API_KEY,
-//                 language:"vi-VN",
-//                 page:1
-//             }
-//         })
-//         return response.data.results;
-//     }catch(e){
-//         console.log("lỗi fetch :",e);
-//     }
-// }
 const getDate=(date)=>{
     return date?.split("-")[0]
 }
@@ -182,14 +75,15 @@ const fetchPopular = async () => {
         const moviemedia = await axios.get(
             "http://localhost:3001/media/type/movie"
         )
-        const koreantv= await axios.get(
-            "http://localhost:3001/media/country/tv/KR"
-        )
+      
         const koreanmovie=await axios.get(
             "http://localhost:3001/media/country/movie/KR"
         )
+        const sec= await axios.get(
+            "http://localhost:3001/media/genre/Bí Ẩn"
+        )
+        setSecret(sec.data)
         setKoreanMovies(koreanmovie.data)
-        setKoreanTv(koreantv.data)
         setTvMedia(tvmedia.data)
         setMovieMedia(moviemedia.data)
         setTrending(trending.data)
@@ -222,7 +116,13 @@ fetchPopular()
 />
               <button onClick={()=>setCurrentIndex((currentIndex)=>(currentIndex-1+banner.length)%banner.length)} className="absolute z-30 left-5 top-[40%] cursor-pointer"><svg className="group" width="29px" height="39px" viewBox="0 0 29 39" transform="rotate(180)" version="1.1" xmlns="http://www.w3.org/2000/svg"><defs><path d="M1001.5057,187.169783 L1001.5057,189.489783 C1001.50581,190.042067 1001.05809,190.489783 1000.50581,190.489783 C1000.50577,190.489783 1000.50573,190.489783 1000.5057,190.489677 L987.8257,190.488343 L987.8257,190.488343 L987.8257,203.169783 C987.8257,203.722067 987.377985,204.169783 986.8257,204.169783 L984.5057,204.169783 C983.953415,204.169783 983.5057,203.722067 983.5057,203.169783 L983.5057,189.049783 L983.5057,189.049783 C983.5057,187.531502 984.680564,186.287625 986.170762,186.177682 L986.3857,186.169783 L989.447804,186.169783 L1000.5057,186.169783 C1001.05798,186.169783 1001.5057,186.617498 1001.5057,187.169783 Z" id="path-arrow-focus"></path><filter x="-61.1%" y="-61.1%" width="222.2%" height="222.2%" filterUnits="objectBoundingBox" id="filter-2"><feMorphology radius="0.5" operator="dilate" in="SourceAlpha" result="shadowSpreadOuter1"></feMorphology><feOffset dx="0" dy="0" in="shadowSpreadOuter1" result="shadowOffsetOuter1"></feOffset><feGaussianBlur stdDeviation="3.5" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur><feComposite in="shadowBlurOuter1" in2="SourceAlpha" operator="out" result="shadowBlurOuter1"></feComposite><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" type="matrix" in="shadowBlurOuter1"></feColorMatrix></filter></defs><g id="控件" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd"><g id="Banner/1024备份" transform="translate(-982.000000, -175.000000)" fillRule="nonzero"><g id="箭头+阴影" transform="translate(992.505700, 195.169783) scale(-1, 1) rotate(-45.000000) translate(-992.505700, -195.169783) "><use fill="black" fillOpacity="1" filter="url(#filter-2)" href="#path-arrow-focus"></use><path strokeOpacity="0.157501434" stroke="#000000" strokeWidth="0.5" d="M1000.5057,185.919783 C1000.85088,185.919783 1001.16338,186.059694 1001.38958,186.285899 C1001.61579,186.512105 1001.7557,186.824605 1001.7557,187.169783 L1001.7557,187.169783 L1001.7557,189.489735 C1001.75576,189.8085 1001.63646,190.099384 1001.4401,190.320201 C1001.23827,190.547158 1000.95495,190.699931 1000.63615,190.733049 L1000.63615,190.733049 L988.0757,190.738239 L988.0757,203.169783 C988.0757,203.51496 987.935789,203.82746 987.709583,204.053666 C987.483378,204.279871 987.170878,204.419783 986.8257,204.419783 L986.8257,204.419783 L984.5057,204.419783 C984.160522,204.419783 983.848022,204.279871 983.621816,204.053666 C983.395611,203.82746 983.2557,203.51496 983.2557,203.169783 L983.2557,203.169783 L983.2557,189.049783 C983.2557,188.227768 983.57259,187.479774 984.09084,186.921263 C984.614966,186.356419 985.345098,185.985505 986.161672,185.927687 L986.161672,185.927687 Z" className="fill-white/70 group-hover:fill-white" fillRule="evenodd"></path></g></g></g></svg></button>
               <button onClick={()=>setCurrentIndex((currentIndex)=>(currentIndex+1)%banner.length)} className="absolute right-5 top-[40%] z-30 cursor-pointer"><svg className="group" width="29px" height="39px" viewBox="0 0 29 39" version="1.1" xmlns="http://www.w3.org/2000/svg"><defs><path d="M1001.5057,187.169783 L1001.5057,189.489783 C1001.50581,190.042067 1001.05809,190.489783 1000.50581,190.489783 C1000.50577,190.489783 1000.50573,190.489783 1000.5057,190.489677 L987.8257,190.488343 L987.8257,190.488343 L987.8257,203.169783 C987.8257,203.722067 987.377985,204.169783 986.8257,204.169783 L984.5057,204.169783 C983.953415,204.169783 983.5057,203.722067 983.5057,203.169783 L983.5057,189.049783 L983.5057,189.049783 C983.5057,187.531502 984.680564,186.287625 986.170762,186.177682 L986.3857,186.169783 L989.447804,186.169783 L1000.5057,186.169783 C1001.05798,186.169783 1001.5057,186.617498 1001.5057,187.169783 Z" id="path-arrow-focus"></path><filter x="-61.1%" y="-61.1%" width="222.2%" height="222.2%" filterUnits="objectBoundingBox" id="filter-2"><feMorphology radius="0.5" operator="dilate" in="SourceAlpha" result="shadowSpreadOuter1"></feMorphology><feOffset dx="0" dy="0" in="shadowSpreadOuter1" result="shadowOffsetOuter1"></feOffset><feGaussianBlur stdDeviation="3.5" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur><feComposite in="shadowBlurOuter1" in2="SourceAlpha" operator="out" result="shadowBlurOuter1"></feComposite><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" type="matrix" in="shadowBlurOuter1"></feColorMatrix></filter></defs><g id="控件" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd"><g id="Banner/1024备份" transform="translate(-982.000000, -175.000000)" fillRule="nonzero"><g id="箭头+阴影" transform="translate(992.505700, 195.169783) scale(-1, 1) rotate(-45.000000) translate(-992.505700, -195.169783) "><use fill="black" fillOpacity="1" filter="url(#filter-2)" href="#path-arrow-focus"></use><path strokeOpacity="0.157501434" stroke="#000000" strokeWidth="0.5" d="M1000.5057,185.919783 C1000.85088,185.919783 1001.16338,186.059694 1001.38958,186.285899 C1001.61579,186.512105 1001.7557,186.824605 1001.7557,187.169783 L1001.7557,187.169783 L1001.7557,189.489735 C1001.75576,189.8085 1001.63646,190.099384 1001.4401,190.320201 C1001.23827,190.547158 1000.95495,190.699931 1000.63615,190.733049 L1000.63615,190.733049 L988.0757,190.738239 L988.0757,203.169783 C988.0757,203.51496 987.935789,203.82746 987.709583,204.053666 C987.483378,204.279871 987.170878,204.419783 986.8257,204.419783 L986.8257,204.419783 L984.5057,204.419783 C984.160522,204.419783 983.848022,204.279871 983.621816,204.053666 C983.395611,203.82746 983.2557,203.51496 983.2557,203.169783 L983.2557,203.169783 L983.2557,189.049783 C983.2557,188.227768 983.57259,187.479774 984.09084,186.921263 C984.614966,186.356419 985.345098,185.985505 986.161672,185.927687 L986.161672,185.927687 Z" className="fill-white/70 group-hover:fill-white" fillRule="evenodd"></path></g></g></g></svg></button>
-               <header className={`max-w-[1880px] transition-colors duration-700 ease-in-out ${!isScrolled?"bg-gradient-to-b from-black/80 via-black/50 to-transparent":"bg-black"} justify-between box-border flex items-center py-2 px-15 top-0 left-0 z-[100] fixed w-full `}>
+                {showSearch && (
+                <div
+                    className="fixed inset-0 z-40 bg-black/50"
+                    onClick={() => setShowSearch(false)}
+                />
+            )}
+               <header className={`max-w-[1880px] z-[100] transition-colors duration-700 ease-in-out ${!isScrolled?"bg-gradient-to-b from-black/80 via-black/50 to-transparent":"bg-black"} justify-between box-border flex items-center py-2 px-15 top-0 left-0 fixed w-full `}>
             
     <section className="flex gap-5 items-center"> 
         <svg className=""
@@ -245,22 +145,22 @@ fetchPopular()
     </div>
     
     </section>
-    <section className="flex gap-7 mr-15 items-center">
-        <div className="relative w-[50%] px-3 py-[4px] bg-[rgba(255,255,255,0.2)] rounded-md outline-none flex justify-between items-center">
-            <input onBlur={()=>setShowSearch(false)} onFocus={()=>setShowSearch(true)} className="text-[rgba(255,255,255,0.2)] placeholder:text-[rgba(255,255,255,0.2)] placeholder:text-sm w-[75%] h-7 outline-none caret-white"type="text" placeholder={banner[0].title}/>
+    <section className="flex gap-3 mr-15 items-center">
+        <div className="relative w-[50%] px-3 py-[4px] bg-[rgba(255,255,255,0.2)] rounded-sm outline-none flex justify-between items-center">
+            <input onBlur={()=>setShowSearch(false)} onFocus={()=>setShowSearch(true)} className="text-[rgba(255,255,255,0.2)]  placeholder:text-[rgba(255,255,255,0.2)] placeholder:text-sm w-[75%] h-[27px] outline-none caret-white"type="text" placeholder={banner[0].title}/>
             <span className="w-[1px] h-4 text-bold absolute right-11 bg-[rgba(255,255,255,0.2)]"></span>
         <svg className="cursor-pointer fill-white hover:fill-green-400" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg"><title>icon/search</title><g id="控件" stroke="none" strokeWidth="1" fillRule="evenodd"><g id="icon/search" fillRule="nonzero"><path d="M11.5,4 C15.6421356,4 19,7.35786438 19,11.5 C19,13.2425442 18.4057323,14.8462897 17.408807,16.1196265 L20.1793786,18.890165 C20.3746408,19.0854272 20.3746408,19.4020097 20.1793786,19.5972718 L19.4722718,20.3043786 C19.2770097,20.4996408 18.9604272,20.4996408 18.765165,20.3043786 L15.9775948,17.5173134 C14.7279648,18.4487017 13.1783637,19 11.5,19 C7.35786438,19 4,15.6421356 4,11.5 C4,7.35786438 7.35786438,4 11.5,4 Z M11.5,6 C8.46243388,6 6,8.46243388 6,11.5 C6,14.5375661 8.46243388,17 11.5,17 C14.5375661,17 17,14.5375661 17,11.5 C17,8.46243388 14.5375661,6 11.5,6 Z" id="形状结合"></path></g></g></svg>
-     {showSearch&&   <div className="absolute top-12 left-0 flex flex-col gap-2 bg-[rgb(26,28,34)] w-full box-border text-white border border-[rgba(255,255,255,0.12)] rounded-sm ">
+     {showSearch&&   <div  className="absolute top-12 left-0 flex flex-col gap-2 bg-[rgb(26,28,34)] w-full box-border text-white border border-[rgba(255,255,255,0.12)] rounded-sm ">
            <span className="text-xs text-[rgba(255,255,255,0.7)] mt-2 px-3 py-2 float-start">Tìm kiếm hot</span>
-           {banner.map((ban,index)=>( <h3 key={index} className="group leading-4 text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] p-3 break-all">
-            <i className={`${index+1<4?"text-green-400":"text-white group-hover:text-green-400"} font-bold not-italic mr-[3px]`}>
+           {banner.map((ban,index)=>( <h3 key={index} className="group flex gap-1 items-center leading-4 text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 pb-4 px-3 ">
+            <i className={`${index+1<4?"text-green-400":"text-white group-hover:text-green-400"} shrink-0 font-bold not-italic mr-[3px]`}>
             {index + 1}
-        </i> {ban.title}</h3>))}
+        </i> <span className="min-w-0">{ban.title}</span></h3>))}
         </div>}
         </div>
-        <div className="flex flex-col items-center group">
+        <div className="flex flex-col items-center group min-w-max w-fit px-2 ml-1">
             <svg width="32px" height="32px" className="group-hover:fill-green-400 fill-white" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg"><title>icon/history</title><g id="控件" stroke="none" strokeWidth="1"  fillRule="evenodd"><g id="icon/playlist/normal" ><path d="M16,6 C21.5228475,6 26,10.4771525 26,16 C26,21.5228475 21.5228475,26 16,26 C10.4771525,26 6,21.5228475 6,16 C6,10.4771525 10.4771525,6 16,6 Z M16,8 C11.581722,8 8,11.581722 8,16 C8,20.418278 11.581722,24 16,24 C20.418278,24 24,20.418278 24,16 C24,11.581722 20.418278,8 16,8 Z" id="形状结合" fillRule="nonzero"></path><path d="M15.5,11 L16.5,11 C16.7761424,11 17,11.2238576 17,11.5 L17,13.7 L17,13.7 L17,15.9 C17,16.1761424 16.7761424,16.4 16.5,16.4 L15.5,16.4 C15.2238576,16.4 15,16.1761424 15,15.9 L15,13.7 L15,13.7 L15,11.5 C15,11.2238576 15.2238576,11 15.5,11 Z" id="矩形"></path><path d="M17.0414317,14.2544733 L18.0414317,14.2544733 C18.317574,14.2544733 18.5414317,14.478331 18.5414317,14.7544733 L18.5414317,16.7544733 L18.5414317,16.7544733 L18.5414317,18.7544733 C18.5414317,19.0306157 18.317574,19.2544733 18.0414317,19.2544733 L17.0414317,19.2544733 C16.7652893,19.2544733 16.5414317,19.0306157 16.5414317,18.7544733 L16.5414317,16.7544733 L16.5414317,16.7544733 L16.5414317,14.7544733 C16.5414317,14.478331 16.7652893,14.2544733 17.0414317,14.2544733 Z" id="矩形备份" transform="translate(17.541432, 16.754473) rotate(124.000000) translate(-17.541432, -16.754473) "></path></g></g></svg>
-            <span className=" group-hover:text-green-400 text-xs text-[rgba(255,255,255,0.9)]">Lịch sử xem</span>
+            <span className="whitespace-nowrap group-hover:text-green-400 text-xs text-[rgba(255,255,255,0.9)]">Lịch sử xem</span>
             <div className="absolute gap-2 flex flex-col mr-[12px] items-center top-16 hidden group-hover:flex border w-[17%] border-[rgba(255,255,255,0.12)] rounded-sm py-5 before bg-[rgb(26,28,34)]
                     before:content-['']
             before:absolute
@@ -278,7 +178,7 @@ fetchPopular()
               </div>
         </div>
 
-     <div className="flex flex-col items-center group">
+     <div className="flex flex-col items-center group min-w-max w-fit px-2">
             <svg width="32px" className="group-hover:fill-green-400 fill-white" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg"><title>icon/language</title><g id="控件" stroke="none" strokeWidth="1" fillRule="evenodd"><g id="icon/language/normal"  fillRule="nonzero"><path d="M16,6 C21.5228475,6 26,10.4771525 26,16 C26,21.5228475 21.5228475,26 16,26 C10.4771525,26 6,21.5228475 6,16 C6,10.4771525 10.4771525,6 16,6 Z M18.9680668,17.0011121 L13.0319332,17.0011121 C13.1651001,19.076818 13.7084377,20.9701959 14.5427894,22.369792 C14.7225839,22.6713911 15.0290354,23.0415272 15.4621438,23.4802002 L15.6554904,23.6724255 C15.8483921,23.8607887 16.1558962,23.8623025 16.350643,23.6758476 C16.8600321,23.1881472 17.2288879,22.7527954 17.4572106,22.369792 C18.2915623,20.9701959 18.8348999,19.076818 18.9680668,17.0011121 Z M11.0247076,17.0004018 L8.06201291,17.0009551 C8.40483424,19.747474 10.1399105,22.0615118 12.5386417,23.2144687 C11.7029578,21.6120929 11.1456008,19.4346566 11.0247076,17.0004018 Z M23.9379871,17.0009551 L20.9752924,17.0004018 C20.8543992,19.4346566 20.2970422,21.6120929 19.4619572,23.215239 C21.8600895,22.0615118 23.5951658,19.747474 23.9379871,17.0009551 Z M12.5380428,8.78476098 L12.5118876,8.79845221 C10.1267235,9.95585972 8.4031369,12.2633118 8.06188768,15.0000487 L11.0246578,15.0006003 C11.1454478,12.565941 11.7028432,10.3881271 12.5380428,8.78476098 Z M15.6491922,8.32463677 C15.1398884,8.81272653 14.7710874,9.24825244 14.5427894,9.63121448 C13.7084377,11.0308106 13.1651001,12.9241885 13.0319332,14.9998944 L18.9680668,14.9998944 C18.8348999,12.9241885 18.2915623,11.0308106 17.4572106,9.63121448 C17.2774372,9.32965073 16.9710365,8.95938827 16.5380086,8.5204271 L16.3447137,8.32805278 C16.1517595,8.139465 15.8439894,8.1379534 15.6491922,8.32463677 Z M19.4613583,8.78553132 L19.4839504,8.82723968 C20.3069369,10.4264914 20.8556156,12.5873744 20.9753422,15.0006003 L23.9381123,15.0000487 C23.5955885,12.2530898 21.8603818,9.93862863 19.4613583,8.78553132 Z" id="形状结合"></path></g></g></svg>
      <span className=" group-hover:text-green-400 text-xs text-[rgba(255,255,255,0.9)]">Ngôn ngữ</span>
      <div className="absolute gap-2 flex flex-col mr-[11px] items-center top-16 hidden group-hover:flex border w-[17%] border-[rgba(255,255,255,0.12)] rounded-sm py-3 before bg-[rgb(26,28,34)]
@@ -296,7 +196,7 @@ fetchPopular()
           <span className="flex items-center justify-center text-white text-sm py-3 px-2 hover:text-green-400 hover:bg-[#2D2F33] w-full">English</span>
               </div>
      </div>
-     <div className="flex flex-col items-center group">
+     <div className="flex flex-col items-center group min-w-max w-fit px-2">
         <svg width="36px" className="group-hover:fill-green-400 fill-white" height="36px" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><title>Member login</title><defs></defs><g id="页面-1" stroke="none" strokeWidth="1"  fillRule="evenodd"><g id="01-顶导航_未登入_播单浮层" transform="translate(-1737.000000, -17.000000)"><g id="Member-login" transform="translate(1737.000000, 17.000000)"><g id="icon/outlined/my-account" transform="translate(6.000000, 6.000000)"><path d="M12.0000459,2 C15.8660392,2 19.0000459,5.13400675 19.0000459,9 C19.0000459,11.4419505 17.7496387,13.5918528 15.8541707,14.8443604 C18.4388236,16.0428052 20.3621539,18.406589 20.9439813,21.2096603 L20.9930496,21.4650491 C21.0369037,21.7131229 20.8713509,21.9497772 20.6232771,21.9936313 C20.597224,21.998237 20.5708195,22.0005672 20.5443623,22.0005654 L19.4567401,22.001734 C19.1658655,22.0020433 18.9088887,21.8241649 18.8029512,21.5608641 L18.7705334,21.4583033 C18.046866,18.3692895 15.3939447,16.0121983 12.0256558,16.0000472 L12.0000459,16 L12.0000459,16 L11.976,16 L11.7270085,16.0051529 C8.56948778,16.1250104 6.16781227,18.3226241 5.39060111,21.215465 L5.3295683,21.4583033 C5.26315733,21.741903 5.03078278,21.9515558 4.74982346,21.9943309 L4.64241557,22.0023676 L3.46109122,22.0007358 C3.20608554,22.0004163 2.99964819,21.7934079 3.00000045,21.5384022 L3.00180992,21.4981976 L3.00711352,21.4583033 C3.52333182,18.5515627 5.49262239,16.0861761 8.1561862,14.8502396 C6.25484435,13.5993954 5.0000459,11.4462346 5.0000459,9 C5.0000459,5.13400675 8.13405266,2 12.0000459,2 Z M12.0000459,4 C9.23862216,4 7.0000459,6.23857625 7.0000459,9 C7.0000459,11.7553959 9.22885975,13.9902244 11.9819699,13.999968 L12.0149881,14 L12.0149881,14 L12.03,13.999 L12.2169355,13.9953805 C14.8777392,13.8818181 17.0000459,11.6887547 17.0000459,9 C17.0000459,6.23857625 14.7614697,4 12.0000459,4 Z" id="MemberLoginIconpath-1"></path></g></g></g></g></svg>
      <span className=" group-hover:text-green-400 text-xs text-[rgba(255,255,255,0.9)]">Của tôi</span>
       <div className="absolute gap-2 flex flex-col mr-[12px] items-center top-16 hidden group-hover:flex border w-[17%] border-[rgba(255,255,255,0.12)] rounded-sm py-5 before bg-[rgb(26,28,34)]
@@ -316,7 +216,7 @@ fetchPopular()
      </div>
     </section>
                </header>
-               <div className="absolute right-16 bottom-[26%] z-100 flex gap-[5px] items-center">
+               <div className="absolute right-16 bottom-[26%] flex gap-[5px] items-center">
                 {banner.map((movie,index)=>(
                  <span  key={movie.id} onClick={()=>setCurrentIndex(index)} className={(currentIndex===index)?("bg-white/80  inline-block w-[12px] h-[6px] z-30 rounded-[1px]"):("bg-white/50 inline-block w-[6px] z-30 aspect-square rounded-[1px]")}></span>
                 ))}
@@ -399,74 +299,65 @@ fetchPopular()
                </div>
                     
           <MovieSection movies={trending} title="Phim thịnh hành tuần này"></MovieSection>
-             
+          
+            
                
            </section> 
               </div>
                 </div>)}
          
         <main className="mt-50 px-16">
-             <MovieSection movies={hotMovies} title="Đề xuất hot"></MovieSection>
+        <section className="my-12">
+           <ul className="text-white/70 text-sm flex flex-wrap gap-3">
+             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+            <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-12 -7)" fill="none" fillRule="evenodd"><g fill="#FFF"><path d="M24.685 9c.358 0 .648.288.648.644v8.046c0 .355-.29.643-.648.643h-11.37a.646.646 0 01-.648-.643V9.644c0-.356.29-.644.648-.644h11.37zm-.352 1H13.667v7.333h10.666V10z"></path><path d="M26.639 19.631V11H27c.368 0 .667.298.667.667V20a.667.667 0 01-.667.667H16a.667.667 0 01-.667-.667v-.369H26.64z" fillRule="nonzero"></path></g></g></svg>
+             <span>Toàn bộ mục video</span>
+             </li>
+             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Trung Quốc đại lục</span>
+             </li>
+             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Hàn Quốc</span>
+             </li>
+             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Thái Lan</span>
+             </li>
+             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Nhật Bản</span>
+             </li>
+             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Malaysia</span>
+             </li>
+             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Đài Loan</span>
+             </li>
+             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Mỹ</span>
+             </li>
+             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Anh</span>
+             </li>
+               <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Thanh Xuân</span>
+             </li>
+               <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span>Bí Ẩn</span>
+             </li>
+             </ul>
+          </section>
+             <MovieSection movies={hotMovies} startIndex={5} title="Đề xuất hot"></MovieSection>
              <MovieSection movies={topRatedMovies} title="Top phim được yêu thích"></MovieSection>
              <MovieSection movies={adventure} title="Phim hành động phiêu lưu"></MovieSection>
              <MovieSection movies={romaneMovie} title="Phim tình yêu lãng mạn"></MovieSection>
              <MovieSection movies={animeMovies} title="Hoạt hình chọn lọc"></MovieSection>
              <MovieSection movies={tvmedia} title="Phim truyền hình đặc sắc"></MovieSection>
-             <MovieSection movies={koreanTv} title="Phim truyền hình Hàn Quốc"></MovieSection>
-             <MovieSection movies={chineseTv} title="Phim truyền hình Trung Quốc "></MovieSection>
+             <MovieSection movies={chineseTv} startIndex={4} title="Phim truyền hình Trung Quốc "></MovieSection>
              <MovieSection movies={moviemedia} title="Phim điện ảnh nổi bật"></MovieSection>
              <MovieSection movies={koreanMovies} title="Phim điện ảnh Hàn Quốc"></MovieSection>
-
+             <MovieSection movies={secret} startIndex={2} title="Phim bí ẩn kịch tính "></MovieSection>
 
         </main>
-        <footer className="bg-[rgb(10,12,15)] mt-10 w-full py-8 border-t flex flex-col items-center border-t-[rgb(45,47,52)]">
-          <div className="flex flex-col items-center mb-10 gap-2">
-            <h5 className="text-white/90 font-bold text-lg">Trải nghiệm tốt nhất chỉ có trên CINE APP</h5>
-            <h6 className="text-white/70 text-xs align-center"><span className="text-green-500">CINE</span> Tìm kiếm trong cửa hàng ứng dụng di động</h6>
-          </div>
-          <div className="flex items-start gap-25 justify-between border-t border-t-[rgb(45,47,52)] py-5">
-           <div className="flex gap-8 flex-1">
-            <ul className="text-white text-sm w-36 flex flex-col gap-2">
-            <h5 className="text-white/80">Giới thiệu về chúng tôi</h5>
-            <li className="text-sm text-[rgb(153,153,153)] ">Thông tin công ty</li>
-            <li className="text-sm text-[rgb(153,153,153)] ">TOP 10</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Giới thiệu dịch vụ sản phẩm</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Cách xem</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Quan hệ nhà đầu tư</li>
-            </ul>
-             <ul className="text-white flex flex-col gap-2 text-sm w-36">
-            <h5 className="text-white/80">Hợp tác</h5>
-            <li className="text-sm text-[rgb(153,153,153)]">Đăng quảng cáo</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Quan hệ kinh doanh</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Hợp tác cài đặt trước</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Nadou Pro</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Đăng ký làm đại lý VIP</li>
-        </ul>
-            <ul className="text-white text-sm w-40 flex flex-col gap-2 ">
-            <h5 className="text-white/80">Hỗ trợ và giúp đỡ</h5>
-            <li className="text-sm text-[rgb(153,153,153)]">Hỗ trợ và phản hồi</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Trung tâm phản hồi bảo mật</li>
-        </ul>
-           <ul className="text-white text-sm w-42 flex flex-col gap-2">
-            <h5 className="text-white/80">Điều khoản dịch vụ</h5>
-            <li className="text-sm text-[rgb(153,153,153)]">Điều khoản quyền riêng tư</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Điều khoản sử dụng</li>
-            <li className="text-sm text-[rgb(153,153,153)]">Thiết lập Cookies</li>
-        </ul>
-          </div>
-          <div className="flex relative cursor-pointer items-center shrink-0 group gap-2 px-2 py-[7px] w-fit rounded-sm border border-white ">
-            <img className="w-4 h-4" alt="lang" src="//www.iqiyipic.com/common/fix/global/lang.png" rseat="lang"></img>
-            <span className="text-white/90 text-xs ">Tiếng Việt</span>
-            <img alt="language_down" className="w-4 h-4" src="//www.iqiyipic.com/common/fix/global/down_arrow.png" rseat="lang"></img>
-          <div className="absolute cursor-pointer left-0 opacity-0 scale-y-0 group-hover:opacity-100 group-hover:scale-y-100 origin-bottom transition-all duration-300 ease-out -top-24 px-7 py-5 rounded-sm bg-[rgb(35,37,43)] text-sm">
-                <span className="text-green-400 block w-16">Tiếng Việt</span>
-                <span className="block text-white/70 mt-2 hover:text-green-400 ">English</span>
-          </div>
-          </div>
-          </div>
-          
-         
-        </footer>
+       <Footer></Footer>
         </>
        
                           

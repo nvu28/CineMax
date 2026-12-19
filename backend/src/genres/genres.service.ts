@@ -65,6 +65,20 @@ export class GenresService{
         )
         return response;
      }
+      async GetAllGenre(type:"TV"|"MOVIE"){
+        const mediaType=type;
+        const response = await this.prisma.genre.findMany({
+           where :{
+              mediaType
+           },
+           select:{
+            id:true,
+            name:true
+           }
+        })
+        return response
     }
+    }
+   
 
     
