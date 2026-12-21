@@ -436,7 +436,7 @@ export class MoviesService{
                     ? { voteAverage: "desc" as const }
                     : { popularity: "desc" as const };
                  const movie = await this.prisma.media.findMany({
-                    take:200,
+                    take:300,
                     where:{
                         isActive:true,
                         ...(mediaType&&{mediaType}),

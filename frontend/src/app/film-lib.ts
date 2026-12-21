@@ -12,20 +12,20 @@ export const KhuvucLe= [
           code:"KR"
     },
     {
-          name: "Đài Loan",
-          code:"TW"
+          name: "HongKong",
+          code:"HK"
     },
     {
-          name:   "Thái Lan",
+          name: "Thái Lan",
           code:"TH"
+    },
+    {
+          name: "Pháp",
+          code:"FR"
     },
     {
           name:  "Nhật Bản",
           code:"JP"
-    },
-    {
-          name:  "Malaysia",
-          code:"MY"
     },
     {
           name:  "Mỹ",
@@ -47,13 +47,17 @@ export const KhuvucBo= [
           code:"CN"
     },
     {
+          name: "HongKong",
+          code:"HK"
+    },
+    {
           name: "Hàn Quốc",
           code:"KR"
     },
-    {
-          name: "Đài Loan",
-          code:"TW"
-    },
+   {
+           name: "Pháp",
+          code:"FR"
+   },
     {
           name:   "Thái Lan",
           code:"TH"
@@ -61,10 +65,6 @@ export const KhuvucBo= [
     {
           name:  "Nhật Bản",
           code:"JP"
-    },
-    {
-          name:  "Malaysia",
-          code:"MY"
     },
     {
           name:  "Mỹ",

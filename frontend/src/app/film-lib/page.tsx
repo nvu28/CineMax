@@ -1,4 +1,3 @@
-import Fimllib from "@/app/film-lib/Filmlib"
 import { Suspense } from "react";
 import FilmlibWrapper from "./FilmlibWrapper";
 

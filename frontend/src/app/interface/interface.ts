@@ -8,14 +8,13 @@ interface GenreItem{
 }
 interface genre{
 id:number,
-    name:string
+name:string
 }
 interface CountryItem{
     country:{
     id:number,
     name:string
     }
-    
 }
 interface Media{
     id:number,
@@ -23,8 +22,8 @@ interface Media{
     posterPath:string|null,
     backdropPath:string|null,
     overview:string|null,
-    releaseDate:Date|null,
-    firstAirDate:Date|null,
+    releaseDate:string|null,
+    firstAirDate:string|null,
     voteAverage:number,
     mediaType:'TV'|'MOVIE',
     runtimeMinutes:number,
@@ -32,4 +31,10 @@ interface Media{
     popularity:number,
     genres:GenreItem[],
     countries:CountryItem[]
+}
+interface MovieSection{
+    title :string,
+    movies:Media[],
+    startIndex?:number,
+    loading:boolean
 }

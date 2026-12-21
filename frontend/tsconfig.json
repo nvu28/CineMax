@@ -29,6 +29,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-, "src/app/Component/MovieSection/MovieSection.jsx"  ],
+, "src/app/Component/MovieSection/MovieSection.tsx"  ],
   "exclude": ["node_modules"]
 }

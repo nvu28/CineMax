@@ -24,7 +24,7 @@
 }
 
 .animate-fade {
-    animation: fade 1.5s ease-in-out;
+    animation: fade 1.0s ease-in-out;
 }
 @media (prefers-color-scheme: dark) {
   :root {

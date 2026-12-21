@@ -1,9 +1,9 @@
-import translate from "google-translate-api-x";
 import { ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import {  useState } from "react";
+import MovieListSkeleton from "../MovieSketon/MovieListSketon";
 
-export default function MovieSection({title,movies,startIndex = 0 }){
-    const getRating =(vote)=>{
+export default function MovieSection({title,movies,startIndex = 0,loading}: MovieSection){
+    const getRating =(vote:number)=>{
         const rating = Math.round(vote*10)/10;
         return rating;
     }
@@ -11,23 +11,26 @@ export default function MovieSection({title,movies,startIndex = 0 }){
    
      const[currentIndex,setCurrentIndex]=useState(startIndex);
      const banner=movies.slice(currentIndex,currentIndex+6);
-     const getDate=(date)=>{
+     const getDate=(date:string|null)=>{
+        if(!date) return"Chưa cập nhật";
     return date?.split("-")[0]
 }
-const getMinutes=(hour)=>{
-    const hours=Math.floor(hour/60);
-    const minute = hour%60;
-    return `${hours} giờ ${minute} phút`
-}
-const getrating =(voteaverage)=>{
-    const rating = Math.round(voteaverage*10)/10;
-    return rating;
-}
+    if (loading) {
+        return (
+            <section className="my-12">
+                <h2 className="text-white text-2xl font-bold mb-4">
+                    {title}
+                </h2>
+
+                <MovieListSkeleton />
+            </section>
+        );
+    }
     return (
         banner.length>0 && <section className="w-full box-border">
             <h2 className="text-white text-2xl font-bold mt-10">{title}</h2>
             <div className="grid grid-cols-6 box-border gap-4 relative">
- {banner?.map((movie)=>(
+ {banner?.map((movie:Media)=>(
                 <div key={movie.id} className="relative mt-5 w-full flex flex-col group hover:z-50 ">
                    <div className="w-full relative flex flex-col gap-2 group">
                       <div className="relative cursor-pointer select-none">
