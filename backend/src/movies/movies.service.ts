@@ -233,14 +233,54 @@ export class MoviesService{
                 }
 
             }
-            async getType(type?:"movie"|"tv"){
-                 const mediaType = type?type==="movie"?"MOVIE":"TV":undefined;
+            async getType(type?:"MOVIE"|"TV",country?:string,genre?:string,year?:string,sort?:"rating"|"newest"){
+                 const mediaType = type;
+                 const orderBy =
+            sort === "newest"
+                ? mediaType === "MOVIE"
+                    ? { releaseDate: "desc" as const }
+                    : { firstAirDate: "desc" as const }
+                : sort === "rating"
+                    ? { voteAverage: "desc" as const }
+                    : { popularity: "desc" as const };
                  const movie = await this.prisma.media.findMany({
                     take:32,
                     where:{
                         isActive:true,
                         ...(mediaType&&{mediaType}),
+                                    ...(genre && {
+                        genres: {
+                            some: {
+                                genre: {
+                                    name: genre
+                                }
+                            }
+                        }
+                    }),
+                        ...(year&&{
+                            ...(mediaType==="MOVIE"?{
+                                releaseDate:{
+                                    gte:new Date(`${year}-01-01`),
+                                    lte:new Date(`${Number(year)+1}-01-01`)
+                                }
+                            }:{
+                                firstAirDate:{
+                                    gte:new Date(`${year}-01-01`),
+                                    lte:new Date(`${Number(year)+1}-01-01`)
+                                }
+                            })
+                        }),
+                                    ...(country && {
+                        countries: {
+                            some: {
+                                country: {
+                                    code: country
+                                }
+                            }
+                        }
+                    })
                     },
+                    orderBy,
                     select:{
                         id:true,
                         title:true,
@@ -276,8 +316,8 @@ export class MoviesService{
                  })
                  return movie;
             }
-            async getCountryMedia(country:string,type?:'tv'|'movie'){
-                const mediaType=type?type==="movie"?"MOVIE":"TV":undefined;
+            async getCountryMedia(country:string,type?:"MOVIE"|"TV"){
+                const mediaType=type;
                 const movie = await this.prisma.media.findMany({
                     take:32,
                     where:{
@@ -325,8 +365,8 @@ export class MoviesService{
                 })
                 return movie;            
             }
-            async getGenresMedia(genre:string,type?:'tv'|'movie'){
-                const mediaType = type?type==="movie"?"MOVIE":"TV":undefined;
+            async getGenresMedia(genre:string,type?:"MOVIE"|"TV"){
+                const mediaType = type;
                   const movie = await this.prisma.media.findMany({
                     take:32,
                     where:{
@@ -374,15 +414,65 @@ export class MoviesService{
                 })
                 return movie;   
             }
-        async getAllMedia(type?:"movie"|"tv"){
-                 const mediaType = type?type==="movie"?"MOVIE":"TV":undefined;
+        async getAllMedia(type?:"MOVIE"|"TV",country?:string,genre?:string,year?:string,sort?:"rating"|"newest"){
+                 const mediaType = type;
+                 let startYear: number;
+                let endYear: number;
+
+                if (year?.includes("-")) {
+                    const [start, end] = year.split("-");
+                    startYear = Number(start);
+                    endYear = Number(end);
+                } else {
+                    startYear = Number(year);
+                    endYear = startYear;
+                }
+                 const orderBy =
+            sort === "newest"
+                ? mediaType === "MOVIE"
+                    ? { releaseDate: "desc" as const }
+                    : { firstAirDate: "desc" as const }
+                : sort === "rating"
+                    ? { voteAverage: "desc" as const }
+                    : { popularity: "desc" as const };
                  const movie = await this.prisma.media.findMany({
-                    take:100,
-                    skip:40,
+                    take:200,
                     where:{
                         isActive:true,
                         ...(mediaType&&{mediaType}),
+                                    ...(genre && {
+                        genres: {
+                            some: {
+                                genre: {
+                                    name: genre
+                                }
+                            }
+                        }
+                    }),
+                        ...(year&&{
+                            ...(mediaType==="MOVIE"?{
+                                releaseDate:{
+                                    gte:new Date(`${startYear}-01-01`),
+                                    lte:new Date(`${endYear+1}-01-01`)
+                                }
+                            }:{
+                                firstAirDate:{
+                                    gte:new Date(`${startYear}-01-01`),
+                                    lte:new Date(`${endYear+1}-01-01`)
+                                }
+                            })
+                        }),
+                                    ...(country && {
+                        countries: {
+                            some: {
+                                country: {
+                                    code: country
+                                }
+                            }
+                        }
+                    })
                     },
+                    orderBy,
                     select:{
                         id:true,
                         title:true,

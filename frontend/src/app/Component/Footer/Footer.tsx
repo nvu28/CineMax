@@ -36,9 +36,9 @@ export default function Footer(){
         </ul>
           </div>
           <div className="flex relative cursor-pointer items-center shrink-0 group gap-2 px-2 py-[7px] w-fit rounded-sm border border-white ">
-            <img className="w-4 h-4" alt="lang" src="//www.iqiyipic.com/common/fix/global/lang.png" rseat="lang"></img>
+            <img className="w-4 h-4" alt="lang" src="//www.iqiyipic.com/common/fix/global/lang.png" ></img>
             <span className="text-white/90 text-xs ">Tiếng Việt</span>
-            <img alt="language_down" className="w-4 h-4" src="//www.iqiyipic.com/common/fix/global/down_arrow.png" rseat="lang"></img>
+            <img alt="language_down" className="w-4 h-4" src="//www.iqiyipic.com/common/fix/global/down_arrow.png" ></img>
           <div className="absolute cursor-pointer left-0 opacity-0 scale-y-0 group-hover:opacity-100 group-hover:scale-y-100 origin-bottom transition-all duration-300 ease-out -top-24 px-7 py-5 rounded-sm bg-[rgb(35,37,43)] text-sm">
                 <span className="text-green-400 block w-16">Tiếng Việt</span>
                 <span className="block text-white/70 mt-2 hover:text-green-400 ">English</span>

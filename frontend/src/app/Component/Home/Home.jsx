@@ -3,8 +3,11 @@ import { use, useEffect, useState } from "react"
 import axios from "axios"
 import MovieSection from "@/app/Component/MovieSection/MovieSection.jsx"
 import Footer from "@/app/Component/Footer/Footer"
+import { useRouter } from "next/navigation"
+
 
 export default function Home(){
+const router = useRouter();
 const[currentIndex,setCurrentIndex]=useState(0);
 const [hotMovies, setHotMovies] = useState([]);
 const [koreanMovies, setKoreanMovies] = useState([]);
@@ -33,6 +36,7 @@ const banner=hotMovies.slice(8,16);
             window.removeEventListener("scroll", handleScroll);
         };
     }, []);
+    
 const getDate=(date)=>{
     return date?.split("-")[0]
 }
@@ -67,17 +71,17 @@ const fetchPopular = async () => {
             "http://localhost:3001/media/genre/Phiêu Lưu"
         )
         const chinesetv = await axios.get(
-            "http://localhost:3001/media/country/tv/CN"
+            "http://localhost:3001/media/country/TV/CN"
          )
         const tvmedia = await axios.get(
-            "http://localhost:3001/media/type/tv"
+            "http://localhost:3001/media/type/TV"
         )
         const moviemedia = await axios.get(
-            "http://localhost:3001/media/type/movie"
+            "http://localhost:3001/media/type/MOVIE"
         )
       
         const koreanmovie=await axios.get(
-            "http://localhost:3001/media/country/movie/KR"
+            "http://localhost:3001/media/country/MOVIE/KR"
         )
         const sec= await axios.get(
             "http://localhost:3001/media/genre/Bí Ẩn"
@@ -125,7 +129,7 @@ fetchPopular()
                <header className={`max-w-[1880px] z-[100] transition-colors duration-700 ease-in-out ${!isScrolled?"bg-gradient-to-b from-black/80 via-black/50 to-transparent":"bg-black"} justify-between box-border flex items-center py-2 px-15 top-0 left-0 fixed w-full `}>
             
     <section className="flex gap-5 items-center"> 
-        <svg className=""
+        <svg onClick={()=>router.push("/")} className="cursor-pointer"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 82 26"
       width="120"
@@ -152,7 +156,7 @@ fetchPopular()
         <svg className="cursor-pointer fill-white hover:fill-green-400" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg"><title>icon/search</title><g id="控件" stroke="none" strokeWidth="1" fillRule="evenodd"><g id="icon/search" fillRule="nonzero"><path d="M11.5,4 C15.6421356,4 19,7.35786438 19,11.5 C19,13.2425442 18.4057323,14.8462897 17.408807,16.1196265 L20.1793786,18.890165 C20.3746408,19.0854272 20.3746408,19.4020097 20.1793786,19.5972718 L19.4722718,20.3043786 C19.2770097,20.4996408 18.9604272,20.4996408 18.765165,20.3043786 L15.9775948,17.5173134 C14.7279648,18.4487017 13.1783637,19 11.5,19 C7.35786438,19 4,15.6421356 4,11.5 C4,7.35786438 7.35786438,4 11.5,4 Z M11.5,6 C8.46243388,6 6,8.46243388 6,11.5 C6,14.5375661 8.46243388,17 11.5,17 C14.5375661,17 17,14.5375661 17,11.5 C17,8.46243388 14.5375661,6 11.5,6 Z" id="形状结合"></path></g></g></svg>
      {showSearch&&   <div  className="absolute top-12 left-0 flex flex-col gap-2 bg-[rgb(26,28,34)] w-full box-border text-white border border-[rgba(255,255,255,0.12)] rounded-sm ">
            <span className="text-xs text-[rgba(255,255,255,0.7)] mt-2 px-3 py-2 float-start">Tìm kiếm hot</span>
-           {banner.map((ban,index)=>( <h3 key={index} className="group flex gap-1 items-center leading-4 text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 pb-4 px-3 ">
+           {banner.map((ban,index)=>( <h3 key={index} className="group cursor-pointer flex gap-1 items-center leading-4 text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 pb-4 px-3 ">
             <i className={`${index+1<4?"text-green-400":"text-white group-hover:text-green-400"} shrink-0 font-bold not-italic mr-[3px]`}>
             {index + 1}
         </i> <span className="min-w-0">{ban.title}</span></h3>))}
@@ -309,39 +313,39 @@ fetchPopular()
         <main className="mt-50 px-16">
         <section className="my-12">
            <ul className="text-white/70 text-sm flex flex-wrap gap-3">
-             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <li onClick={()=>router.push("/film-lib")} className="cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
             <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-12 -7)" fill="none" fillRule="evenodd"><g fill="#FFF"><path d="M24.685 9c.358 0 .648.288.648.644v8.046c0 .355-.29.643-.648.643h-11.37a.646.646 0 01-.648-.643V9.644c0-.356.29-.644.648-.644h11.37zm-.352 1H13.667v7.333h10.666V10z"></path><path d="M26.639 19.631V11H27c.368 0 .667.298.667.667V20a.667.667 0 01-.667.667H16a.667.667 0 01-.667-.667v-.369H26.64z" fillRule="nonzero"></path></g></g></svg>
-             <span>Toàn bộ mục video</span>
+             <span >Toàn bộ mục video</span>
              </li>
-             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
-             <span>Trung Quốc đại lục</span>
+             <li onClick={()=>router.push("/film-lib/?type=TV&country=CN")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span  >Trung Quốc đại lục</span>
              </li>
-             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
-             <span>Hàn Quốc</span>
+             <li onClick={()=>router.push("/film-lib/?type=TV&country=KR")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span >Hàn Quốc</span>
              </li>
-             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <li onClick={()=>router.push("/film-lib/?type=TV&country=TH")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
              <span>Thái Lan</span>
              </li>
-             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <li onClick={()=>router.push("/film-lib/?type=TV&country=JP")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
              <span>Nhật Bản</span>
              </li>
-             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <li onClick={()=>router.push("/film-lib/?type=TV&country=MY")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
              <span>Malaysia</span>
              </li>
-             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <li onClick={()=>router.push("/film-lib/?type=TV&country=TW")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
              <span>Đài Loan</span>
              </li>
-             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <li onClick={()=>router.push("/film-lib/?type=TV&country=US")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
              <span>Mỹ</span>
              </li>
-             <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <li  onClick={()=>router.push("/film-lib/?type=TV&country=GB")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
              <span>Anh</span>
              </li>
-               <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
-             <span>Thanh Xuân</span>
+               <li onClick={()=>router.push("/film-lib/?type=TV&genre=Hoạt Hình")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span >Hoạt Hình</span>
              </li>
-               <li className="flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
-             <span>Bí Ẩn</span>
+               <li onClick={()=>router.push("/film-lib/?type=TV&genre=Bí Ẩn")} className=" cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">
+             <span >Bí Ẩn</span>
              </li>
              </ul>
           </section>

@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe, Post } from "@nestjs/common";
+import { Controller, Get, Param, ParseIntPipe, Post, Query } from "@nestjs/common";
 import { MoviesService } from "./movies.service";
 import { TmdbService } from "../tmdb/tmdb.service";
 
@@ -24,13 +24,20 @@ export class MoviesController{
     //     return trending;
     // }
     @Get('type/:type')
-    async getType(@Param ('type') type:'tv'|"movie"){
+    async getType(@Param ('type') type:"TV"|"MOVIE"){
         const media = await this.movieservice.getType(type)
         return media;
     }
+    @Get("type")
+    async getFilter(@Query ('type') type:"TV"|"MOVIE",@Query ('country') country:string,@Query ('genre') genre:string,
+     @Query('sort') sort:"newest"|"rating" ,@Query('year') year:string){
+        const media = await this.movieservice.getType(type,country,genre,year,sort)
+        return media;
+    }
     @Get('allmedia')
-    async GetMedia(){
-        const media = await this.movieservice.getAllMedia()
+    async GetMedia(@Query ('type') type:"TV"|"MOVIE",@Query ('country') country:string,@Query ('genre') genre:string,
+     @Query('sort') sort:"newest"|"rating" ,@Query('year') year:string){
+        const media = await this.movieservice.getAllMedia(type,country,genre,year,sort)
         return media
 
     }
@@ -41,7 +48,7 @@ export class MoviesController{
         return media;
     }
     @Get('country/:type/:country')
-    async getCountryType(@Param('country') country:string,@Param('type') type:"tv"|"movie"){
+    async getCountryType(@Param('country') country:string,@Param('type') type:"MOVIE"|"TV"){
         const media = await this.movieservice.getCountryMedia(country,type);
         return media
     }
@@ -57,7 +64,7 @@ export class MoviesController{
         return media
     }
       @Get('genre/:type/:genre')
-    async getGenreType(@Param('genre') genre:string,@Param('type') type:"tv"|"movie"){
+    async getGenreType(@Param('genre') genre:string,@Param('type') type:"MOVIE"|"TV"){
         const media = await this.movieservice.getGenresMedia(genre,type);
         return media
     }
