@@ -41,6 +41,12 @@ export class MoviesController{
         return media
 
     }
+        @Post('sync-range/:type')
+        syncMediaRange(
+            @Param('type') type: 'movie' | 'tv'
+        ) {
+            return this.movieservice.syncMediaRange(type, 200, 400);
+        }
     @Post('sync/:type/:page')
     async getMedia(@Param('type') type:"tv"|"movie",
      @Param('page',ParseIntPipe) page:number){
@@ -66,6 +72,11 @@ export class MoviesController{
       @Get('genre/:type/:genre')
     async getGenreType(@Param('genre') genre:string,@Param('type') type:"MOVIE"|"TV"){
         const media = await this.movieservice.getGenresMedia(genre,type);
+        return media
+    }
+    @Get('detail/:id')
+    async getDetail(@Param('id',ParseIntPipe) id:number ){
+        const media = await this.movieservice.getDetail(id);
         return media
     }
 

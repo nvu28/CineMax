@@ -94,12 +94,48 @@ export class MoviesService{
 //              episodes:movie.number_of_episodes ?? null
 //     }))
 // }
+            async syncMediaRange(
+    type: 'movie' | 'tv',
+    startPage = 1,
+    endPage = 100
+) {
+    let total = 0;
+    let success = 0;
+    let failed = 0;
+
+    for (let page = startPage; page <= endPage; page++) {
+        try {
+            console.log(`Đang đồng bộ ${type}: trang ${page}/${endPage}`);
+
+            const result = await this.syncMedia(type, page);
+
+            total += result.total;
+            success += result.success;
+            failed += result.failed;
+
+            console.log(`Hoàn thành trang ${page}/${endPage}`);
+        } catch (error) {
+            failed++;
+            console.error(`Lỗi trang ${page}:`, error);
+        }
+    }
+
+    return {
+        message: 'Đồng bộ hoàn tất',
+        type,
+        startPage,
+        endPage,
+        total,
+        success,
+        failed
+    };
+}
             async syncMedia(type:'movie'|'tv',page=1){
                 const response = await this.tmdb.getPopular(type,page);
                 const medias:TmdbMovie[] = response.results;
                 const mediaType=type==='movie'?'MOVIE':'TV';
 
-                await Promise.allSettled(
+             const results=   await Promise.allSettled(
                     medias.map(async (media)=>{
                     const detail:TmdbMovieDetail=await this.tmdb.getDetails(type,media.id)
                     const genres = await this.prisma.genre.findMany({
@@ -221,15 +257,44 @@ export class MoviesService{
                         }
                     },
                    });
-                  await this.trailersService.syncTrailer(saveMedia.id);
-                  await this.personService.syncPerson(saveMedia.id,type,media.id)
+
+                const trailerResult=  await this.trailersService.syncTrailer(saveMedia.id);
+                if (trailerResult.status!== "AVAILABLE") {
+    await this.prisma.media.delete({
+        where: { id: saveMedia.id }
+    });
+
+    return null;
+}  
+                await this.personService.syncPerson(saveMedia.id,type,media.id)
                   return saveMedia;
                     }),
                 );
+              const success = results.filter(
+    r => r.status === "fulfilled" && r.value !== null
+).length;
+
+const failed = results.filter(
+    r => r.status === "rejected"
+).length;
+
+const noTrailer = results.filter(
+    r => r.status === "fulfilled" && r.value === null
+).length;
+
+console.log("===== TRAILER SYNC =====");
+
+console.table(success);
+
+console.log("===== ERROR =====");
+console.log(failed);
                 return {
-                    message:"Đồng bộ phim thành công",
-                    type,
-                    total:medias.length
+                    message: "Đồng bộ phim hoàn tất",
+    type,
+    total: medias.length,
+    success,
+    failed,
+    noTrailer
                 }
 
             }
@@ -247,6 +312,7 @@ export class MoviesService{
                     take:32,
                     where:{
                         isActive:true,
+                         trailerStatus: "AVAILABLE",
                         ...(mediaType&&{mediaType}),
                                     ...(genre && {
                         genres: {
@@ -322,6 +388,7 @@ export class MoviesService{
                     take:32,
                     where:{
                         isActive:true,
+                         trailerStatus: "AVAILABLE",
                          ...(mediaType && { mediaType }),
                         countries:{
                             some:{
@@ -371,6 +438,7 @@ export class MoviesService{
                     take:32,
                     where:{
                         isActive:true,
+                         trailerStatus: "AVAILABLE",
                          ...(mediaType && { mediaType }),
                         genres:{
                             some:{
@@ -439,6 +507,7 @@ export class MoviesService{
                     take:300,
                     where:{
                         isActive:true,
+                        trailerStatus: "AVAILABLE",
                         ...(mediaType&&{mediaType}),
                                     ...(genre && {
                         genres: {
@@ -507,6 +576,102 @@ export class MoviesService{
                     }
                  })
                  return movie;
-            }    
+            }  
+        async getDetail(id: number) {
+    const media = await this.prisma.media.findUnique({
+        where: { id },
+        select:{
+
+                        id:true,
+                        title:true,
+                        overview:true,
+                        posterPath:true,
+                        backdropPath:true,
+                        releaseDate:true,
+                        mediaType:true,
+                        firstAirDate:true,
+                        runtimeMinutes:true,
+                        numberOfEpisodes:true,
+                        popularity:true,
+                        voteAverage:true,
+                        genres:{
+                            select:{
+                                genre:{
+                                    select:{
+                                        name:true,
+                                    }
+                                    
+                                }
+                            }
+                        },
+                        countries:{
+                            select:{
+                                country:{
+                                    select:{name:true}
+                                    
+                                }
+                            }
+                        },
+                        credits:{
+
+                           where:{
+                            OR:[{
+                                creditType:"CAST",
+                            },
+                        {
+                            creditType:"CREW",
+                            department:"Directing",
+                        }]
+                           },
+                           select:{
+                            creditType:true,
+                            department:true,
+                            person:{
+                                select:{
+                                    name:true,
+                                    profilePath:true
+                                }
+                            }
+                           },
+                           orderBy: {
+                    displayOrder: "asc",
+                }
+                        },
+                        trailers:{
+                        select: {
+                            key: true,
+                            name: true,
+                            isOfficial: true,
+                            isPrimary: true,
+                            publishedAt: true,
+                        },
+                        orderBy: [
+                            {
+                                isPrimary: "desc",
+                            },
+                            {
+                                publishedAt: "desc",
+                            }
+                        ],
+                                                            }
+                                                        }
+                    });
+                    if (!media) {
+        throw new NotFoundException('Không tìm thấy phim');
+    }
+    const { credits, ...mediaDetail } = media;
+           const cast = media.credits
+        .filter(item => item.creditType === "CAST")
+        .slice(0, 15);
+
+    const directors = media.credits
+        .filter(item =>
+            item.creditType === "CREW" &&
+            item.department === "Directing");
+
+    
+
+    return {...mediaDetail,cast,directors};
+}      
 
 }

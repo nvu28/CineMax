@@ -11,6 +11,7 @@ import { PersonModule } from './person/person.module';
 import { TrailersModule } from './trailers/trailers.module';
 import { CountriesModule } from './countries/countries.module';
 import { TmdbModule } from './tmdb/tmdb.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -19,6 +20,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.
+    ScheduleModule.forRoot(),
     ConfigModule.forRoot({
       isGlobal:true
     }),

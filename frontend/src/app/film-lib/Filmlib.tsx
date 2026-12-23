@@ -18,6 +18,7 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
     const [thapnien,setThapnien]=useState('')
     const [sapxep,setSapXep]=useState('rating')
     const [per,setPer]=useState('Phương thức sản xuất')
+    const [searchdata,setSearchData]=useState<Media[]>([])
     useEffect(() => {
     setLoaiHinhBo(initialGenre);
     setType(initialType);
@@ -37,12 +38,16 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
                   }
                 }
             )
+            const searchData= await axios.get(
+                "http://localhost:3001/media/allmedia",
+            )
             const genremovie = await axios.get(
                 "http://localhost:3001/genres/getall/MOVIE"
             )
             const genretv = await axios.get(
                 "http://localhost:3001/genres/getall/TV"
             )
+            setSearchData(searchData.data)
             setGenreMovie(genremovie.data)
             setGenreTv(genretv.data)
             setMedia(media.data)
@@ -55,7 +60,7 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
         <>
       
             
-         <Header media={media.slice(20,29)}></Header>      
+         <Header media={searchdata.slice(20,29)}></Header>      
             <main className="px-15 mt-20">
                   <section className="flex gap-5 mx-2 text-md ">
                     <div className="relative cursor-pointer select-none" onClick={()=>setType("TV")}><span className={Type=="TV"?"text-white":"text-white/70"}>Phim Bộ</span>{Type=="TV"&&<span className="absolute top-8 h-[2px] w-full left-0  inline-block bg-green-500"></span>}</div>

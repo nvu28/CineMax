@@ -38,3 +38,41 @@ interface MovieSection{
     startIndex?:number,
     loading:boolean
 }
+
+interface Person{
+    name:string,
+    profilePath:string|null
+}
+interface Credit{
+    creditType:string,
+    department:string,
+    person:Person
+}
+
+interface Trailer{
+    key:string,
+    name:string|null,
+    isPrimary:boolean,
+    isOfficial:boolean,
+}
+
+interface Detail{
+    id:number,
+    title:string,
+    posterPath:string|null,
+    backdropPath:string|null,
+    overview:string|null,
+    releaseDate:string|null,
+    firstAirDate:string|null,
+    voteAverage:number,
+    mediaType:'TV'|'MOVIE',
+    runtimeMinutes:number,
+    numberOfEpisodes:number,
+    popularity:number,
+    genres:GenreItem[],
+    countries:CountryItem[]
+    trailers:Trailer[],
+    cast:Credit[],
+    directors:Credit[]
+
+}
