@@ -99,4 +99,82 @@ export class PersonService{
 
 
             }
+      async getInfoPerson(id: number) {
+    const currentMovie = await this.prisma.media.findUnique({
+        where: { id },
+        select: {
+            credits: {
+                where: {
+                    OR: [
+                        {
+                            creditType: "CAST",
+                            department: "Acting"
+                        },
+                        {
+                            creditType: "CREW",
+                            department: "Directing"
+                        }
+                    ]
+                },
+                select: {
+                    creditType: true,
+                    department: true,
+                    person: {
+                        select: {
+                            id: true,
+                            name: true,
+                            profilePath: true,
+                            credits: {
+                                where: {
+                                    mediaId: { not: id },
+                                    OR: [
+                                        {
+                                            creditType: "CAST",
+                                            department: "Acting"
+                                        },
+                                        {
+                                            creditType: "CREW",
+                                            department: "Directing"
+                                        }
+                                    ]
+                                },
+                                select: {
+                                    media: {
+                                        select: {
+                                            id: true,
+                                            title: true,
+                                            posterPath: true,
+                                            popularity: true
+                                        }
+                                    }
+                                },
+                                orderBy: {
+                                    media: {
+                                        popularity: "desc"
+                                    }
+                                },
+                                take: 2
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    if (!currentMovie) return [];
+
+    return currentMovie.credits
+        .map(credit => ({
+            id: credit.person.id,
+            name: credit.person.name,
+            profilePath: credit.person.profilePath,
+            creditType: credit.creditType,
+            department: credit.department,
+            relatedMovies: credit.person.credits.map(
+                item => item.media
+            )
+        }))
+        .filter(person => person.relatedMovies.length >= 2).slice(0,6)
+}  
 }

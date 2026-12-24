@@ -76,3 +76,16 @@ interface Detail{
     directors:Credit[]
 
 }
+interface relateMovies{
+    id:number,
+    title:string,
+    posterPath:string,
+}
+interface Person{
+    id:number,
+    name:string,
+    profilePath:string|null,
+    creditType:"CAST"|"CREW",
+    department:string,
+    relatedMovies:relateMovies[]
+}
