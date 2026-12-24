@@ -1,8 +1,10 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Route } from "lucide-react";
 import {  useState } from "react";
 import MovieListSkeleton from "../MovieSketon/MovieListSketon";
+import { useRouter } from "next/navigation";
 
 export default function MovieSection({title,movies,startIndex = 0,loading}: MovieSection){
+    const route = useRouter()
     const getRating =(vote:number)=>{
         const rating = Math.round(vote*10)/10;
         return rating;
@@ -42,7 +44,7 @@ export default function MovieSection({title,movies,startIndex = 0,loading}: Movi
                       </div>   
                 <h3 className="text-white/70 text-sm hover:text-green-400">{movie.title}</h3>
                    </div>
-                            <div className="absolute select-none cursor-pointer w-[143%] -left-10 -top-5  opacity-0 scale-[0.6]
+                            <div onClick={()=>route.push(`/detail?id=${movie.id}`)} className="absolute select-none cursor-pointer w-[143%] -left-10 -top-5  opacity-0 scale-[0.6]
                 group-hover:opacity-100 group-hover:scale-100
                 transition-transform duration-300 ease-out rounded-lg overflow-hidden z-30">
                <div className="relative">

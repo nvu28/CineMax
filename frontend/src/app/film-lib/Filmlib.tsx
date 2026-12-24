@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { KhuvucBo, KhuvucLe, Personal, PhuDe, SapXep, Subscription, Thapnien } from "../film-lib";
 import Footer from "../Component/Footer/Footer";
 import Header from "../Component/Header/Header";
+import { useRouter } from "next/navigation";
 export default function Fimllib({initialType,initialCountry,initialGenre}:{initialCountry:string,initialGenre:string,initialType:string}){  
     const [media,setMedia]= useState<Media[]>([])
     const [Type,setType]=useState(initialType);
@@ -19,6 +20,7 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
     const [sapxep,setSapXep]=useState('rating')
     const [per,setPer]=useState('Phương thức sản xuất')
     const [searchdata,setSearchData]=useState<Media[]>([])
+    const route=useRouter()
     useEffect(() => {
     setLoaiHinhBo(initialGenre);
     setType(initialType);
@@ -234,7 +236,7 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
                     {media.map((m)=>(
                           <div key={m.id} className=" text-white/70 w-full hover:scale-105  duration-300 ease-out hover:text-[#478A1B] cursor-pointer">
                            
-                           <div className="relative w-full group">
+                           <div onClick={()=>route.push(`/detail?id=${m.id}`)} className="relative w-full group">
                                 <img className="rounded-sm h-75 w-full" src={`https://image.tmdb.org/t/p/w500/${m.posterPath}`} alt="" />
                                   <span className="absolute bottom-2 left-3 text-xs text-white">{Type==="TV"?(`${m.numberOfEpisodes} tập`):""}</span>
                            <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible">
