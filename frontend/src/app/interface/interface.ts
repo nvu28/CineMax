@@ -36,10 +36,11 @@ interface MovieSection{
     title :string,
     movies:Media[],
     startIndex?:number,
-    loading:boolean
+    loading?:boolean
 }
 
 interface Person{
+    id:number
     name:string,
     profilePath:string|null
 }
@@ -74,18 +75,45 @@ interface Detail{
     trailers:Trailer[],
     cast:Credit[],
     directors:Credit[]
-
 }
 interface relateMovies{
     id:number,
     title:string,
     posterPath:string,
 }
+
 interface Person{
     id:number,
     name:string,
     profilePath:string|null,
     creditType:"CAST"|"CREW",
     department:string,
+    job:string,
+    displayOrder:number|null,
     relatedMovies:relateMovies[]
+}
+interface Info{
+    directors:Person[],
+    cast:Person[]
+}
+interface Cast{
+    creditType:"string",
+    department:"string",
+    job:"string",
+    displayOrder:number|null,
+    person:genre
+}
+interface SearchData{
+     id:number,
+    title:string,
+    posterPath:string|null,
+    backdropPath:string|null,
+    overview:string|null,
+    releaseDate:string|null,
+    firstAirDate:string|null,
+    voteAverage:number,
+    mediaType:'TV'|'MOVIE',
+    directors:Cast[],
+    cast:Cast[]
+
 }

@@ -15,16 +15,16 @@ const [loadingBanner, setLoadingBanner] = useState(true);
 const[currentIndex,setCurrentIndex]=useState(0);
 const [hotMovies, setHotMovies] = useState<Media[]>([]);
 const [koreanMovies, setKoreanMovies] = useState([]);
-const [chineseTv,setChineseTv]=useState([])
-const [animeMovies, setAnimeMovies] = useState([]);
-const [adventure,setAdventure]=useState([])
-const[romaneMovie,setRomaneMovie]=useState([]);
-const [topRatedMovies, setTopRatedMovies] = useState([]);
-const [trending,setTrending]=useState([])
-const [tvmedia,setTvMedia]= useState([]);
-const [moviemedia,setMovieMedia]= useState([])
-const [secret,setSecret]=useState([])
-const banner=hotMovies.slice(14,20);
+const [chineseTv,setChineseTv]=useState<Media[]>([])
+const [animeMovies, setAnimeMovies] = useState<Media[]>([]);
+const [adventure,setAdventure]=useState<Media[]>([])
+const[romaneMovie,setRomaneMovie]=useState<Media[]>([]);
+const [topRatedMovies, setTopRatedMovies] = useState<Media[]>([]);
+const [trending,setTrending]=useState<Media[]>([])
+const [tvmedia,setTvMedia]= useState<Media[]>([]);
+const [moviemedia,setMovieMedia]= useState<Media[]>([])
+const [secret,setSecret]=useState<Media[]>([])
+const banner=chineseTv.slice(14,20);
   
 
 const getDate=(date:string|null)=>{
@@ -103,7 +103,7 @@ fetchPopular()
    
     return (
         <>
-        <Header media={hotMovies.slice(7,15)}></Header>
+        <Header media={chineseTv.slice(14,20)}></Header>
              {loadingBanner?(<BannerSkeleton/>):banner.length>0 &&  (
            <div key={currentIndex} className="relative cursor-pointer select-none h-full bg-cover bg-no-repeat w-full bg-gradient-to-b from-[rgba(0,0,0,0.72)_0%] to-[rgba(0,0,0,0)_35%] animate-fade"
         style={{

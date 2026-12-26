@@ -5,12 +5,14 @@ import Header from "../Component/Header/Header";
 import axios from "axios";
 import YouTube from "react-youtube";
 import GridData from "../Component/GridData/GridData";
+import { useRouter } from "next/navigation";
 
 export default function Detail({id}:{id:string}){
     type Player = {
     mute: () => void;
     unMute: () => void;
     };
+    const route=useRouter()
     const [searchData,setSearchData]=useState<Media[]>([])
     const [mute,setMute]=useState(true)
     const playerRef = useRef<Player | null>(null);
@@ -19,7 +21,7 @@ export default function Detail({id}:{id:string}){
     const [detail,setDetail]= useState<Detail>()
     const [showFullOverview, setShowFullOverview] = useState(false);
     const [nav,setNav]=useState("content");
-    const [info,setInfo]=useState<Person[]>([])
+    const [info,setInfo]=useState<Info>()
     const[recommend,setRecommend]=useState<Media[]>([])
     const getDate=(date:string|null)=>{
     if(!date) return;
@@ -41,9 +43,9 @@ const getrating =(voteaverage:number)=>{
     setShowTrailer(false)
     setTrailerKey(undefined)
         const fetch=async ()=>{
-            const media = await axios.get(
-                "http://localhost:3001/media/allmedia"
-            )
+            const chinesetv = await axios.get(
+            "http://localhost:3001/media/country/TV/CN"
+         )
             const detail = await axios.get(
                 `http://localhost:3001/media/detail/${id}`
             )
@@ -60,7 +62,7 @@ const getrating =(voteaverage:number)=>{
            setRecommend(relatedMedia.data)
            setInfo(info.data)
             setDetail(detail.data)
-            setSearchData(media.data)
+            setSearchData(chinesetv.data)
             setTrailerKey(trailer?.key)
             }
             
@@ -72,7 +74,7 @@ const getrating =(voteaverage:number)=>{
 
     const timer = setTimeout(() => {
         setShowTrailer(true);
-    }, 1500);
+    }, 1000);
 
     return () => clearTimeout(timer);
 }, [trailerKey]);
@@ -106,7 +108,7 @@ const getrating =(voteaverage:number)=>{
                 w-[100%] h-[125%] ml-10
                 -translate-x-1/2
                 -translate-y-[44%]
-                 brightness-150"
+                 brightness-100"
         iframeClassName="w-full h-full"
         opts={{
             width: "100%",
@@ -225,7 +227,7 @@ const getrating =(voteaverage:number)=>{
           
                
                 </div>
-                <div className="text-white/50 text-sm w-full max-h-10 max-w-[500] line-clamp-2 box-border ">
+                <div className="text-white/50 text-sm h-10 w-full max-h-10 max-w-[500] line-clamp-2 box-border ">
                     <span className="float-left mr-1">Diễn viên chính:  </span>
                     {detail.cast.map((c,index)=>(
                         <span key={index} className="text-white">{c.person.name}
@@ -327,8 +329,8 @@ const getrating =(voteaverage:number)=>{
                   </div>)}
                  {nav==="cast"&&(
                     <div className="mt-3 grid grid-cols-3 gap-4 pb-10">
-                        {info.map((i)=>(
-                            <div key={i.id} className="rounded-sm bg-[rgb(26,28,34)] w-full px-3 h-full">
+                        {[...(info?.directors??[]),...(info?.cast??[])].slice(0,6).map((i)=>(
+                            <div key={`${i.id}-${i.creditType}`} className="rounded-sm bg-[rgb(26,28,34)] w-full px-3 h-full">
                                  <div className="flex py-3 items-center gap-5 border-b border-b-white/10">
                                     <img src={
                             i.profilePath
@@ -345,7 +347,7 @@ const getrating =(voteaverage:number)=>{
                                       {i.relatedMovies.map((r)=>(
                                         <div key={r.id} className="flex-1 group pb-5 text-white/80 text-sm h-fit cursor-pointer hover:scale-105 transition-transform duration-300 ease-out">
                                             
-                                            <div className="w-full h-70">
+                                            <div onClick={()=>route.push(`/detail?id=${r.id}`)} className="w-full h-70">
                                                 
                                                 <img className="w-full h-full" src={`https://image.tmdb.org/t/p/w500/${r.posterPath}`} alt="" />
                                              <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible">
