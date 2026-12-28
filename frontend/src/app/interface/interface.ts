@@ -1,4 +1,5 @@
 
+
 interface GenreItem{
     genre:{
     id:number,
@@ -81,16 +82,29 @@ interface relateMovies{
     title:string,
     posterPath:string,
 }
-
+interface PersonCredit {
+    media: {
+        id: number;
+        title: string;
+        numberOfEpisodes: number | null;
+        posterPath: string | null;
+        mediaType:string
+    };
+}
 interface Person{
     id:number,
     name:string,
     profilePath:string|null,
     creditType:"CAST"|"CREW",
+    gender:number|null,
+    birthday:string|null,
+    placeOfBirth:string|null,
+    knownForDepartment:string|null,
     department:string,
     job:string,
     displayOrder:number|null,
-    relatedMovies:relateMovies[]
+    relatedMovies:relateMovies[],
+    credits:PersonCredit[]
 }
 interface Info{
     directors:Person[],
@@ -115,5 +129,10 @@ interface SearchData{
     mediaType:'TV'|'MOVIE',
     directors:Cast[],
     cast:Cast[]
+}
+interface SearchResult{
+    people:Person[]
+    movies:SearchData[]
 
 }
+

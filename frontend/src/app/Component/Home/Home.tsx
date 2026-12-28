@@ -24,7 +24,7 @@ const [trending,setTrending]=useState<Media[]>([])
 const [tvmedia,setTvMedia]= useState<Media[]>([]);
 const [moviemedia,setMovieMedia]= useState<Media[]>([])
 const [secret,setSecret]=useState<Media[]>([])
-const banner=chineseTv.slice(14,20);
+const banner=topRatedMovies.slice(18,24);
   
 
 const getDate=(date:string|null)=>{
@@ -103,7 +103,7 @@ fetchPopular()
    
     return (
         <>
-        <Header media={chineseTv.slice(14,20)}></Header>
+        <Header media={topRatedMovies.slice(18,24)}></Header>
              {loadingBanner?(<BannerSkeleton/>):banner.length>0 &&  (
            <div key={currentIndex} className="relative cursor-pointer select-none h-full bg-cover bg-no-repeat w-full bg-gradient-to-b from-[rgba(0,0,0,0.72)_0%] to-[rgba(0,0,0,0)_35%] animate-fade"
         style={{

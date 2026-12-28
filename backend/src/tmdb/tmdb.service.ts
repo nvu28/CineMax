@@ -59,6 +59,9 @@ export class TmdbService{
        async getTrending(type: 'movie' | 'tv') {
     return this.get(`/trending/${type}/week`);
         }
+        async getPersonDetails(personId: number) {
+    return this.get(`/person/${personId}`);
+}
         
         
     }

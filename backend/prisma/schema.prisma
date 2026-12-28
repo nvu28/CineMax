@@ -216,13 +216,15 @@ model Person {
   id     Int @id @default(autoincrement())
   tmdbId Int @unique
 
-  name        String
-  profilePath String?
-  biography   String? @db.Text
+    name                String
+    gender              Int?
+    birthday            DateTime?
+    country             String?
+    placeOfBirth        String?
+    knownForDepartment  String?
+    alsoKnownAs         String[]
 
-  birthday DateTime? @db.Date
-  deathday DateTime? @db.Date
-
+    profilePath         String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

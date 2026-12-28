@@ -8,6 +8,7 @@ import { TmdbService } from "../tmdb/tmdb.service";
 import { PersonService } from "../person/person.service";
 import { TrailersService } from "../trailers/trailer.service";
 import { Cipheriv } from "node:crypto";
+import pLimit from 'p-limit';
 
 @Injectable()
 export class CollectionsService{
@@ -56,7 +57,6 @@ export class CollectionsService{
     const medias = await this.prisma.media.findMany({
         where,
         orderBy: config.orderBy,
-        take: 32,
         select: {
             id: true,
         },
@@ -213,9 +213,9 @@ export class CollectionsService{
         source: "SYSTEM",
         isActive: true,
     },
-});
+});  const limit = pLimit(1);
     const results = await Promise.allSettled(
-    medias.map(async (media) => {
+    medias.map( (media) => limit(async()=>{
         // Lấy thông tin chi tiết
         const detail: TmdbMovieDetail =
             await this.tmdb.getDetails(type, media.id);
@@ -376,7 +376,7 @@ return {
     trailerStatus,
 };
           
-    })
+    }))
 );
     const failed = results.filter(
     (result) => result.status === "rejected"

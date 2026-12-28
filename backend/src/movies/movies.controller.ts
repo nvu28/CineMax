@@ -45,7 +45,7 @@ export class MoviesController{
         syncMediaRange(
             @Param('type') type: 'movie' | 'tv'
         ) {
-            return this.movieservice.syncMediaRange(type, 200, 400);
+            return this.movieservice.syncMediaRange(type, 51, 100);
         }
     @Post('sync/:type/:page')
     async getMedia(@Param('type') type:"tv"|"movie",
@@ -79,6 +79,11 @@ export class MoviesController{
         const media = await this.movieservice.getDetail(id);
         return media
     }
-
+    @Get("search")
+    async Search (@Query("key") key:string){
+        const media = await this.movieservice.SearchFilm(key)
+        return media
+    }
+    
     
 }

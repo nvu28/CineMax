@@ -4,6 +4,8 @@ import { PrismaService } from "../prisma/prima.service";
 import { PersonService } from "../person/person.service";
 import { TrailersService } from "../trailers/trailer.service";
 import { TmdbService } from "../tmdb/tmdb.service";
+import { title } from "node:process";
+import pLimit from 'p-limit';
 
 
 @Injectable()
@@ -94,7 +96,7 @@ export class MoviesService{
 //              episodes:movie.number_of_episodes ?? null
 //     }))
 // }
-            async syncMediaRange(
+    async syncMediaRange(
     type: 'movie' | 'tv',
     startPage = 1,
     endPage = 100
@@ -134,9 +136,9 @@ export class MoviesService{
                 const response = await this.tmdb.getPopular(type,page);
                 const medias:TmdbMovie[] = response.results;
                 const mediaType=type==='movie'?'MOVIE':'TV';
-
+                const limit = pLimit(3);
              const results=   await Promise.allSettled(
-                    medias.map(async (media)=>{
+                    medias.map( (media)=>limit(async ()=>{
                     const detail:TmdbMovieDetail=await this.tmdb.getDetails(type,media.id)
                     const genres = await this.prisma.genre.findMany({
                         where:{
@@ -268,7 +270,7 @@ export class MoviesService{
 }  
                 await this.personService.syncPerson(saveMedia.id,type,media.id)
                   return saveMedia;
-                    }),
+                    })),
                 );
               const success = results.filter(
     r => r.status === "fulfilled" && r.value !== null
@@ -621,11 +623,13 @@ console.log(failed);
                         {
                             creditType:"CREW",
                             department:"Directing",
+                            job:"Director"
                         }]
                            },
                            select:{
                             creditType:true,
                             department:true,
+                            job:true,
                             person:{
                                 select:{
                                     name:true,
@@ -667,11 +671,108 @@ console.log(failed);
     const directors = media.credits
         .filter(item =>
             item.creditType === "CREW" &&
-            item.department === "Directing");
+            item.department === "Directing"&&item.job==="Director");
 
     
 
     return {...mediaDetail,cast,directors};
-}      
-
+        }
+        async SearchFilm(key:string){
+            const [movies,people]=await Promise.all(
+                [
+                    this.prisma.media.findMany({
+                where:{
+                    title:{
+                        contains:key,
+                        mode:"insensitive"
+                    }
+                },
+                select:{
+                    id:true,
+                    title:true,
+                    posterPath:true,
+                    firstAirDate:true,
+                    releaseDate:true,
+                    mediaType:true,
+                    credits:{
+                        where:{
+                            OR:[
+                                {
+                                    creditType:"CAST"
+                                },
+                                {
+                                    creditType:"CREW",
+                                    department:"Directing",
+                                    job: "Director"
+                                }
+                            ]
+                        },
+                        select:{
+                            creditType:true,
+                            department:true,
+                            job:true,
+                            displayOrder:true,
+                            person: {
+                        select: {
+                            id: true,
+                            name: true
+                        }
+                    }
+                        }
+                    }
+                }
+            }),
+              this.prisma.person.findMany({
+            where: {
+                name: {
+                    contains: key,
+                    mode: "insensitive"
+                }
+            },
+            select: {
+                id: true,
+                tmdbId: true,
+                name: true,
+                profilePath: true,
+                gender: true,
+                birthday: true,
+                placeOfBirth: true,
+                knownForDepartment: true,
+                alsoKnownAs:true,
+                credits:{
+                    select:{
+                        media:{
+                            select:{
+                                 id:true,
+                                 title:true,
+                                 numberOfEpisodes:true,
+                                 posterPath:true,
+                                 mediaType:true
+                            }
+                        }
+                    }
+                }
+            },
+            take: 10
+        }),
+                ]
+            ) 
+            return {
+                people:people,
+                movies:movies.map((media)=>({
+                id:media.id,
+                title:media.title,
+                posterPath:media.posterPath,
+                firstAirDate:media.firstAirDate,
+                releaseDate:media.releaseDate,
+                mediaType:media.mediaType,
+                directors:media.credits.filter((credit)=>
+                credit.creditType === "CREW" &&
+                    credit.department === "Directing" &&
+                    credit.job === "Director"),
+                cast:media.credits.filter((c)=>c.creditType==="CAST")
+                .sort((a ,b)=>(a.displayOrder??9999)-( b.displayOrder??9999)).slice(0,10)
+            }))
+        }      
+    }
 }
