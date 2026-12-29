@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation"
 
-export default function GridData({media,Type}:{media:Media[],Type:string}){
+export default function GridData({media}:{media:Media[]}){
     const route=useRouter()
     return (
          media.length>0?(<section className="grid grid-cols-6 gap-[14px] mt-8">
@@ -9,7 +9,7 @@ export default function GridData({media,Type}:{media:Media[],Type:string}){
                            
                            <div onClick={()=>route.push(`/detail?id=${m.id}`)} className="relative w-full group">
                                 <img className="rounded-sm h-75 w-full" src={`https://image.tmdb.org/t/p/w500/${m.posterPath}`} alt="" />
-                                  <span className="absolute bottom-2 left-3 text-xs text-white">{Type==="TV"?(`${m.numberOfEpisodes} tập`):""}</span>
+                                  <span className="absolute bottom-2 left-3 text-xs text-white">{m.mediaType==="TV"?(`${m.numberOfEpisodes} tập`):""}</span>
                            <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible">
                                <div className="absolute right-[50%] translate-x-[50%] top-[50%] -translate-y-[50%] flex gap-3 items-center ">
                     <svg className="cursor-pointer select-none fill-[#1CC749] hover:fill-[#15d548]" viewBox="0 0 60 60" width="32" height="32">

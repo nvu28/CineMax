@@ -107,7 +107,7 @@ fetchPopular()
              {loadingBanner?(<BannerSkeleton/>):banner.length>0 &&  (
            <div key={currentIndex} className="relative cursor-pointer select-none h-full bg-cover bg-no-repeat w-full bg-gradient-to-b from-[rgba(0,0,0,0.72)_0%] to-[rgba(0,0,0,0)_35%] animate-fade"
         style={{
-          backgroundImage:`linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 35%), url(https://image.tmdb.org/t/p/w1280${banner[currentIndex].backdropPath})`
+          backgroundImage:`linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 35%), url(https://image.tmdb.org/t/p/w1280${banner[currentIndex]?.backdropPath})`
         }}>
             
               <section className="w-[30%] h-screen  bg-[linear-gradient(269deg,rgba(51,34,20,0)_1%,rgba(51,34,20,0.02)_10%,rgba(51,34,20,0.05)_18%,rgba(51,34,20,0.12)_25%,rgba(51,34,20,0.2)_32%,rgba(51,34,20,0.29)_38%,rgba(51,34,20,0.39)_44%,rgba(51,34,20,0.5)_50%,rgba(51,34,20,0.61)_57%,rgba(51,34,20,0.71)_63%,rgba(51,34,20,0.8)_69%,rgba(51,34,20,0.88)_76%,rgba(51,34,20,0.95)_83%,rgba(51,34,20,0.98)_91%,rgb(51,34,20)_100%)]"></section>
@@ -211,7 +211,7 @@ fetchPopular()
                 </div>)}
             
          
-        <main className="mt-60 px-16">
+        <main className="mt-70 px-16">
         <section className="my-12">
            <ul className="text-white/70 text-sm flex flex-wrap gap-3">
              <li onClick={()=>router.push("/film-lib")} className="cursor-pointer flex items-center hover:text-white gap-2 text-white/70 text-sm bg-[rgb(35,37,43)] py-2 px-4 rounded-sm">

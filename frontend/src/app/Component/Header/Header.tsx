@@ -1,13 +1,89 @@
 "use client"
+import axios from "axios";
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 
-export default function Header({media,bgColor}:{media:Media[],bgColor?:string}){
-
+export default function Header({media,bgColor,keyword=""}:{media:Media[],bgColor?:string,keyword?:string}){
+    const [history, setHistory] = useState<string[]>([]);
+    const HISTORY_KEY = "cinemax_search_history";
+    const HISTORY_EXPIRE = 7 * 24 * 60 * 60 * 1000;
     const [isScrolled, setIsScrolled] = useState(false);
     const [showSearch, setShowSearch] = useState(false);
-    const [key,setKey]=useState("")
+    const [key,setKey]=useState(keyword)
+    const searchRef = useRef<HTMLInputElement>(null);
+    const [searchasync,setSearchasync]=useState<SearchResult>({
+        people:[],
+        movies:[]
+    })
+      const searchfunction = async(keyword:string)=>{
+      const response= await  axios.get(
+                    "http://localhost:3001/media/search",
+                    {
+                        params: {
+                            key: keyword
+                        }
+                    }
+                )
+              setSearchasync(response.data)
+      }
+      const saveHistory = (keyword:string)=>{
+        const value = keyword.trim();
+        if(!value) return;
+        const newHistory=[
+            value,
+            ...history.filter((item)=>item.toLocaleLowerCase()!==value.toLocaleLowerCase())
+        ].slice(0,3)
+        setHistory(newHistory);
+        localStorage.setItem(
+            HISTORY_KEY,
+            JSON.stringify({
+                items:newHistory,
+                updatedAt:Date.now()
+            })
+        )
+      }
+      const removeHistory = (keyword:string)=>{
+        const newHistory = history.filter((item)=>item!==keyword)
+        setHistory(newHistory)
+        localStorage.setItem(
+            HISTORY_KEY,
+            JSON.stringify({
+                items:newHistory,
+                updatedAt:Date.now()
+            })
+        )
+      }
+      const clearHistory =()=>{
+        setHistory([]);
+        localStorage.removeItem(HISTORY_KEY)
+      }
+      const handleSearch=(keyword:string)=>{
+        const value = keyword.trim();
+        if(!value) return ;
+        setKey(value);
+        saveHistory(value);
+        setShowSearch(false);
+        router.push(`/searchFilm?key=${encodeURIComponent(value)}`)
+        searchRef.current?.blur();
+      }
+      useEffect(()=>{
+        try{
+            setKey(keyword)
+            const data=localStorage.getItem(HISTORY_KEY);
+            if(!data) return;
+            const parsed = JSON.parse(data);
+            const isExpired=Date.now()- parsed.updatedAt>HISTORY_EXPIRE;
+            if(isExpired){
+                localStorage.removeItem(HISTORY_KEY);
+                return;
+            }
+            setHistory(parsed.items)
+
+        }catch(e){
+            console.error(e)
+        }
+      },[])
      useEffect(() => {
         const handleScroll = () => {
             setIsScrolled(window.scrollY > 50);
@@ -21,6 +97,19 @@ export default function Header({media,bgColor}:{media:Media[],bgColor?:string}){
             window.removeEventListener("scroll", handleScroll);
         };
     }, []);
+    useEffect(()=>{
+        if(!key.trim()){
+            setSearchasync({
+                people:[],
+                movies:[]
+            });
+            return;
+        }
+        const timer= setTimeout(()=>{
+            searchfunction(key.trim())
+        },200)
+        return ()=>clearTimeout(timer);
+    },[key])
     const router = useRouter()
     return (
         <>
@@ -57,22 +146,73 @@ export default function Header({media,bgColor}:{media:Media[],bgColor?:string}){
     <section className="flex gap-3 mr-15 items-center">
         <form onSubmit={(e)=>{
             e.preventDefault();
-            setShowSearch(false);
-            router.push(`/searchFilm?key=${key}`)
+            handleSearch(key.trim())
         }} className="relative w-[50%] px-3 py-[4px] bg-[rgba(255,255,255,0.2)] rounded-sm outline-none focus:outline-none flex justify-between items-center">
-            <input type="text" onChange={(e)=>setKey(e.target.value)} autoComplete="off" onBlur={()=>setShowSearch(false)} name="search" onFocus={()=>setShowSearch(true)} className="text-[rgba(255,255,255,0.2)] mr-2 placeholder:text-[rgba(255,255,255,0.2)] text-white/70 placeholder:text-sm w-[80%] h-[27px] leading-[27px] text-sm outline-none caret-white" placeholder={media[0]?.title}/>
+            <input type="text" onChange={(e)=>{setKey(e.target.value)}} ref={searchRef} value={key} autoComplete="off" onBlur={()=>setShowSearch(false)} name="search" onFocus={()=>setShowSearch(true)} className="text-[rgba(255,255,255,0.2)] mr-2 placeholder:text-[rgba(255,255,255,0.2)] text-white/70 placeholder:text-sm w-[72%] h-[27px] leading-[20px] text-sm outline-none caret-white" placeholder={media[0]?.title}/>
             <span className="w-[1px] h-4 text-bold absolute right-11 bg-[rgba(255,255,255,0.2)]"></span>
-        <svg onClick={(e) => {
-        setShowSearch(false);
-        router.push(`/searchFilm?key=${encodeURIComponent(key.trim())}`);
-    }} className="cursor-pointer fill-white hover:fill-green-400" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg"><title>icon/search</title><g id="控件" stroke="none" strokeWidth="1" fillRule="evenodd"><g id="icon/search" fillRule="nonzero"><path d="M11.5,4 C15.6421356,4 19,7.35786438 19,11.5 C19,13.2425442 18.4057323,14.8462897 17.408807,16.1196265 L20.1793786,18.890165 C20.3746408,19.0854272 20.3746408,19.4020097 20.1793786,19.5972718 L19.4722718,20.3043786 C19.2770097,20.4996408 18.9604272,20.4996408 18.765165,20.3043786 L15.9775948,17.5173134 C14.7279648,18.4487017 13.1783637,19 11.5,19 C7.35786438,19 4,15.6421356 4,11.5 C4,7.35786438 7.35786438,4 11.5,4 Z M11.5,6 C8.46243388,6 6,8.46243388 6,11.5 C6,14.5375661 8.46243388,17 11.5,17 C14.5375661,17 17,14.5375661 17,11.5 C17,8.46243388 14.5375661,6 11.5,6 Z" id="形状结合"></path></g></g></svg>
-     {showSearch&&   <div  onMouseDown={(e) => e.preventDefault()} className="absolute top-12 left-0 flex flex-col gap-2 bg-[rgb(26,28,34)] w-full box-border text-white border border-[rgba(255,255,255,0.12)] rounded-sm pb-2">
+          {key&&<span  role="button" onClick={()=>setKey("")} onMouseDown={(e)=>{e.preventDefault()}} className="absolute right-13 cursor-pointer top-[9px] bg-contain w-4 h-4 bg-[url('/icon/close.png')]" data-pb="block=search_box&amp;rpage=search_rst&amp;bstp=2"></span>}  
+        <button type="submit">
+            <svg className="cursor-pointer fill-white hover:fill-green-400" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg"><title>icon/search</title><g id="控件" stroke="none" strokeWidth="1" fillRule="evenodd"><g id="icon/search" fillRule="nonzero"><path d="M11.5,4 C15.6421356,4 19,7.35786438 19,11.5 C19,13.2425442 18.4057323,14.8462897 17.408807,16.1196265 L20.1793786,18.890165 C20.3746408,19.0854272 20.3746408,19.4020097 20.1793786,19.5972718 L19.4722718,20.3043786 C19.2770097,20.4996408 18.9604272,20.4996408 18.765165,20.3043786 L15.9775948,17.5173134 C14.7279648,18.4487017 13.1783637,19 11.5,19 C7.35786438,19 4,15.6421356 4,11.5 C4,7.35786438 7.35786438,4 11.5,4 Z M11.5,6 C8.46243388,6 6,8.46243388 6,11.5 C6,14.5375661 8.46243388,17 11.5,17 C14.5375661,17 17,14.5375661 17,11.5 C17,8.46243388 14.5375661,6 11.5,6 Z" id="形状结合"></path></g></g></svg>
+            </button>
+     {showSearch&& ( <div  onMouseDown={(e) => e.preventDefault()} className="absolute top-12 left-0 flex flex-col gap-1 bg-[rgb(26,28,34)] w-full box-border text-white border border-[rgba(255,255,255,0.12)] rounded-sm pb-2">
+           {history.length>0?(<>
+           <div className="flex items-end justify-between px-3 py-2">
+              <span className="text-xs text-[rgba(255,255,255,0.7)] mt-2  float-start">Lịch sử tìm kiếm</span>
+              <div onClick={()=>clearHistory()} className="cursor-pointer bg-[url('/icon/trash.png')] w-4 h-4 bg-contain"></div>
+           </div>
+           {history.map((h,index)=>(
+            <h3 key={index} onMouseDown={()=>handleSearch(h)} className="group cursor-pointer  gap-1 justify-between flex flex-wrap items-center text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 px-3 ">
+              <span className="max-w-40 break-words line-clamp-2 ">{h}</span>
+              <span onClick={()=>removeHistory(h)} className=" bg-[url('/icon/close.png')] w-4 h-4 bg-contain"></span>
+              </h3>
+           ))}
+           </>):(<></>)}
+           {searchasync.movies.length>0||searchasync.people.length?(<>
+                  <span className="text-xs text-[rgba(255,255,255,0.7)] mt-2 px-3 py-2 float-start">Kết quả tìm kiếm</span>
+                  {searchasync.movies.length>0?(
+                    searchasync.movies.slice(0,8).map((movie)=>(
+                         <h3 onClick={()=>{handleSearch(movie.title)}} className="group cursor-pointer flex gap-1 flex flex-wrap items-center text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 px-3 ">
+                             {movie.title.split(" ").map((word,index)=>(
+                        <span key={index} className={`group-hover:text-green-500 ${
+                    key.trim() &&
+                    key
+                        .toLowerCase()
+                        .trim()
+                        .split(/\s+/)
+                        .some(k => word.toLowerCase().includes(k))
+                        ? "text-green-500"
+                        : "text-white"}
+                `}>{word}{" "}</span>
+                    ))}
+                         </h3>
+                    ))):(
+                        searchasync.people.slice(0,10).map((people)=>(
+                         <h3 onClick={()=>{handleSearch(people.name)}} className="group cursor-pointer flex gap-1 flex flex-wrap items-center text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 px-3 ">
+                             {people.name.split(" ").map((word,index)=>(
+                        <span key={index} className={`group-hover:text-green-500 ${
+                    key.trim() &&
+                    key
+                        .toLowerCase()
+                        .trim()
+                        .split(/\s+/)
+                        .some(k => word.toLowerCase().includes(k))
+                        ? "text-green-500"
+                        : "text-white"}
+                `}>{word}{" "}</span>
+                    ))}
+                         </h3>
+                    ))
+                    )
+                  }
+           </>):(<>
            <span className="text-xs text-[rgba(255,255,255,0.7)] mt-2 px-3 py-2 float-start">Tìm kiếm hot</span>
            {media.slice(0,8).map((search,index)=>( <h3 key={search.id} onMouseDown={()=>router.push(`/detail?id=${search.id}`)} className="group cursor-pointer flex gap-1 items-center text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 px-3 ">
             <i className={`${index+1<4?"text-green-400":"text-white group-hover:text-green-400"} shrink-0 font-bold not-italic mr-[3px]`}>
             {index + 1}
-        </i> <span  className="min-w-0">{search.title}</span></h3>))}
-        </div>}
+        </i> <span  className="min-w-0">{search.title}</span>
+        </h3>))}
+           </>)}
+        </div>)}
         </form>
         <div className="flex flex-col items-center group min-w-max w-fit px-2 ml-1">
             <svg width="32px" height="32px" className="group-hover:fill-green-400 fill-white" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg"><title>icon/history</title><g id="控件" stroke="none" strokeWidth="1"  fillRule="evenodd"><g id="icon/playlist/normal" ><path d="M16,6 C21.5228475,6 26,10.4771525 26,16 C26,21.5228475 21.5228475,26 16,26 C10.4771525,26 6,21.5228475 6,16 C6,10.4771525 10.4771525,6 16,6 Z M16,8 C11.581722,8 8,11.581722 8,16 C8,20.418278 11.581722,24 16,24 C20.418278,24 24,20.418278 24,16 C24,11.581722 20.418278,8 16,8 Z" id="形状结合" fillRule="nonzero"></path><path d="M15.5,11 L16.5,11 C16.7761424,11 17,11.2238576 17,11.5 L17,13.7 L17,13.7 L17,15.9 C17,16.1761424 16.7761424,16.4 16.5,16.4 L15.5,16.4 C15.2238576,16.4 15,16.1761424 15,15.9 L15,13.7 L15,13.7 L15,11.5 C15,11.2238576 15.2238576,11 15.5,11 Z" id="矩形"></path><path d="M17.0414317,14.2544733 L18.0414317,14.2544733 C18.317574,14.2544733 18.5414317,14.478331 18.5414317,14.7544733 L18.5414317,16.7544733 L18.5414317,16.7544733 L18.5414317,18.7544733 C18.5414317,19.0306157 18.317574,19.2544733 18.0414317,19.2544733 L17.0414317,19.2544733 C16.7652893,19.2544733 16.5414317,19.0306157 16.5414317,18.7544733 L16.5414317,16.7544733 L16.5414317,16.7544733 L16.5414317,14.7544733 C16.5414317,14.478331 16.7652893,14.2544733 17.0414317,14.2544733 Z" id="矩形备份" transform="translate(17.541432, 16.754473) rotate(124.000000) translate(-17.541432, -16.754473) "></path></g></g></svg>

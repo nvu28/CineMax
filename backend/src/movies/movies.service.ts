@@ -360,8 +360,6 @@ console.log(failed);
                         firstAirDate:true,
                         runtimeMinutes:true,
                         numberOfEpisodes:true,
-                        popularity:true,
-                        voteAverage:true,
                         genres:{
                             select:{
                                 genre:{
@@ -600,6 +598,7 @@ console.log(failed);
                             select:{
                                 genre:{
                                     select:{
+                                        id:true,
                                         name:true,
                                     }
                                     
@@ -725,13 +724,12 @@ console.log(failed);
               this.prisma.person.findMany({
             where: {
                 name: {
-                    contains: key,
+                    startsWith: key,
                     mode: "insensitive"
                 }
             },
             select: {
                 id: true,
-                tmdbId: true,
                 name: true,
                 profilePath: true,
                 gender: true,
@@ -758,7 +756,17 @@ console.log(failed);
                 ]
             ) 
             return {
-                people:people,
+                people:people.map((p)=>({
+                    id:p.id,
+                    name: p.name,
+                profilePath: p.profilePath,
+                gender: p.gender,
+                birthday: p.birthday,
+                placeOfBirth: p.placeOfBirth,
+                knownForDepartment: p.knownForDepartment,
+                alsoKnownAs:p.alsoKnownAs,
+                credits:[...new Map(p.credits.map((c)=>[c.media.id,c])).values()]
+                })),
                 movies:movies.map((media)=>({
                 id:media.id,
                 title:media.title,
@@ -774,5 +782,70 @@ console.log(failed);
                 .sort((a ,b)=>(a.displayOrder??9999)-( b.displayOrder??9999)).slice(0,10)
             }))
         }      
-    }
+       }
+       async GetRecommend(genreIds:number[],mediaid?:number){
+         const medias = this.prisma.media.findMany({
+            where:{
+                genres:{
+                    some:{
+                        genre:{
+                            id:{
+                               in: genreIds
+                            }
+                        }
+                    }
+                },
+                ...(mediaid&&{
+                    id:{
+                        not:mediaid
+                    }
+                })
+            },
+            take:60,
+            select:{
+                        id:true,
+                        title:true,
+                        overview:true,
+                        posterPath:true,
+                        backdropPath:true,
+                        releaseDate:true,
+                        mediaType:true,
+                        firstAirDate:true,
+                        runtimeMinutes:true,
+                        numberOfEpisodes:true,
+                        genres:{
+                            select:{
+                                genre:{
+                                    select:{
+                                        id:true,
+                                        name:true,
+                                    }
+                                    
+                                }
+                            }
+                        },
+                        countries:{
+                            select:{
+                                country:{
+                                    select:{name:true}
+                                    
+                                }
+                            }
+                        }
+                    }
+            
+            
+         })
+         return (await medias).map((media)=>(
+            {
+             ...media,
+             matchCount:media.genres.filter((g)=>genreIds.includes(g.genre.id)).length
+             
+            }
+         )
+       
+        ).sort((a,b)=>b.matchCount - a.matchCount)
+       }
+
+
 }

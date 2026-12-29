@@ -6,11 +6,12 @@ import Footer from "../Component/Footer/Footer"
 import { ChevronRight } from "lucide-react"
 import { useRouter } from "next/navigation"
 import MovieSection from "../Component/MovieSection/MovieSection"
-import { Span } from "next/dist/trace"
+
 
 
 export default function SearchFilm({keyword}:{keyword:string}){
      const[trending,setTrending]=useState<Media[]>([])
+     const [loading,setLoading]=useState(true)
      const[searchresult,setSearchResult]=useState<SearchResult>({
          people:[],
         movies:[]
@@ -27,7 +28,31 @@ export default function SearchFilm({keyword}:{keyword:string}){
     if (!birthday) return "";
 
     return birthday.slice(0, 10);
-};
+    };
+    const getDepartment = (department: string | null) => {
+    switch (department) {
+        case "Acting":
+            return "Diễn viên";
+        case "Directing":
+            return "Đạo diễn";
+        case "Writing":
+            return "Biên kịch";
+        case "Production":
+            return "Sản xuất";
+        case "Camera":
+            return "Quay phim";
+        case "Sound":
+            return "Âm thanh";
+        case "Editing":
+            return "Dựng phim";
+        case "Art":
+            return "Mỹ thuật";
+        case "Crew":
+            return "Đoàn phim";
+        default:
+            return "Khác";
+    }
+    };
 
 const getCountry = (placeOfBirth: string | null) => {
     if (!placeOfBirth) return "";
@@ -35,40 +60,55 @@ const getCountry = (placeOfBirth: string | null) => {
     return placeOfBirth.split(",").pop()?.trim() ?? "";
 };
         useEffect(()=>{
-            setSearchResult(
+           
+            const fetch = async()=>{
+                 setSearchResult(
                 {
                     movies:[],
                     people:[]
                 }
             )
-            const fetch = async()=>{
-                const trending = await axios.get(
-            "http://localhost:3001/collections/sync/trending-week"
-                )
-                const chinesetv = await axios.get(
-            "http://localhost:3001/media/country/TV/CN"
-         )
-                
-                const searchData= await axios.get(
-                    "http://localhost:3001/media/search",{
-                        params:{
-                            key:keyword
+            setLoading(true);
+            try{
+                const [trending,chineseTv,searchData]=await Promise.all(
+                    [
+                           axios.get(
+                    "http://localhost:3001/collections/sync/trending-week"
+                ),
+                axios.get(
+                    "http://localhost:3001/media/country/TV/CN"
+                ),
+                axios.get(
+                    "http://localhost:3001/media/search",
+                    {
+                        params: {
+                            key: keyword
                         }
                     }
                 )
+                    ]
+                )
+            
                 setSearchResult(searchData.data)
                 setTrending(trending.data)
-                setRecommend(chinesetv.data)
+                setRecommend(chineseTv.data)}
+                catch(e){
+                   console.log("Lỗi tìm kiếm:",e)
+                }finally{
+                    setLoading(false)
+                }
             }
             fetch()
         },[keyword])
     return (
         
         <>
-         <Header media={recommend} bgColor="bg-[rgb(26,28,34)]"></Header>
+         <Header media={recommend} keyword={keyword} bgColor="bg-[rgb(26,28,34)]"></Header>
          <main className="h-full min-h-screen">
           
-          {(searchresult.movies.length>0||searchresult.people.length>0)?(<div className="w-full p-7 bg-[rgb(26,28,34)] mt-15 gap-3 flex flex-col items-center justify-center text-white text-xl">
+          {loading?(<div className="flex justify-center items-center py-20">
+            <div className="w-10 h-10 border-4 border-white/20 border-t-green-500 rounded-full animate-spin"></div>
+        </div>):(searchresult.movies.length>0||searchresult.people.length>0)?(<div className="w-full p-7 bg-[rgb(26,28,34)] mt-15 gap-3 flex flex-col items-center justify-center text-white text-xl">
             <p className="block">Dựa theo từ khóa "<strong>{keyword}</strong>" bạn nhập, đã giúp bạn tìm thấy các kết quả tìm kiếm sau đây</p>
             <p className="text-white/50 text-[16px]">Không hài lòng với kết quả tìm kiếm <span className="text-green-500">Bấm vào đây để phản hồi</span></p>
           </div>):(<div className="w-full p-7 bg-[rgb(26,28,34)] mt-15 gap-3 flex flex-col items-center justify-center text-white text-xl">
@@ -77,18 +117,20 @@ const getCountry = (placeOfBirth: string | null) => {
           </div>)}
 
             {
-                searchresult.movies.length>0||searchresult.people.length>0?( 
+              loading?(<div className="flex justify-center items-center py-20">
+            <div className="w-10 h-10 border-4 border-white/20 border-t-green-500 rounded-full animate-spin"></div>
+        </div>) : searchresult.movies.length>0||searchresult.people.length>0?( 
                      <section className="flex mt-10 px-77 gap-10  items-start">
                       {searchresult.movies.length>0?(
-                         <div className="flex flex-col flex-2/3">
+                         <div className="flex flex-col flex-3/4">
                   {searchresult.movies.map((s)=>
               <div key={s.id} className="flex relative w-full gap-4 pb-8">
-                <div className="">
+                <div className="shrink-0 cursor-pointer" >
                     <span className="text-white/50 text-sm">{s.mediaType==="TV"?"Phim Bộ":"Phim Lẻ"}</span>
-                <img className="rounded-sm w-47 mt-2 h-65" src={`https://image.tmdb.org/t/p/w500/${s.posterPath}`} alt="" />
+                <img className="rounded-sm w-47 mt-2 h-65" onClick={()=>route.push(`/detail?id=${s.id}`)} src={`https://image.tmdb.org/t/p/w500/${s.posterPath}`} alt="" />
                 </div>
-                  <div className="flex flex-col justify-between">
-                  <div className="text-white/80 flex-col flex gap-2 w-120 mt-10">
+                  <div className="flex flex-col min-w-0 justify-between">
+                  <div className="text-white/80 flex-col flex gap-2 mt-10">
                   <div className="group cursor-pointer"onClick={()=>route.push(`/detail?id=${s.id}`)} >
                        <h2 className="text-[22px]" >{s.title.split(" ").map((word,index)=>(
                         <span key={index} className={`group-hover:text-green-500 ${
@@ -111,17 +153,17 @@ const getCountry = (placeOfBirth: string | null) => {
                       <div className="text-sm">
                         <span className="text-white/50 font-bold">Đạo diễn:
                       </span>
-                      <span className="">{s.directors.map((director)=>(
-                       director.person.name 
+                      <span className="">{s.directors.length>0?s.directors.map((director)=>(
+                      director.person.name 
                     )
-                      ).join(", ")
+                      ).join(", "):"Chưa cập nhật"
                     }</span>
                       </div>
                       <div className="text-sm">
                          <span className="text-white/50 font-bold">Diễn viên chính:</span>
-                         <span> {s.cast.map((cast)=>(
+                         <span> {s.cast.length>0?s.cast.map((cast)=>(
                         cast.person.name
-                      )).join(", ")}</span>
+                      )).join(", "):"Chưa cập nhật"}</span>
                       </div>
                   </div>
                    
@@ -138,9 +180,9 @@ const getCountry = (placeOfBirth: string | null) => {
              
                       ):
               
-             searchresult.people.length>0?(<div className="flex flex-col gap-25">
+             searchresult.people.length>0?(<div className="flex flex-col gap-25 flex-3/4">
                 {searchresult.people.map((p)=>(
-                    <section className="flex-2/3">
+                    <section className="" key={p.id}>
                          <div className="flex text-white items-center gap-5 border-b border-b-white/10 pb-8">
                         <div>
                          <img src={
@@ -154,24 +196,29 @@ const getCountry = (placeOfBirth: string | null) => {
                     <div className="flex flex-col gap-10">
                           <h3 className="text-2xl">{p.name}</h3>
                           <div className="text-sm text-white/80 flex gap-2 items-center">
-                          {p.gender&&(<div className="flex gap-2 items-center ">
+                         <div className="flex gap-2 items-center ">
                               <span>{p.gender===2?"Nam":p.gender===1?"Nữ":"Không xác định"}</span>
-                            <span className="w-[2px] h-[12px] bg-white/20 inline-block"></span>
-                          </div>)}
+                          </div>
                           
                          {p.knownForDepartment&&(
                             <div className="flex gap-2 items-center ">
-                                  <span>{p.knownForDepartment==="Action"?"Diễn viên":"Đạo diễn"}</span>
-                            <span className="w-[2px] h-[12px] bg-white/20 inline-block"></span>
+                                 <span className="w-[2px] h-[12px] bg-white/20 inline-block"></span>
+                                  <span>{getDepartment(p.knownForDepartment)}</span>
                            </div>
                          )}  
                          {p.birthday&&(
                             <div className="flex gap-2 items-center ">
+                                 <span className="w-[2px] h-[12px] bg-white/20 inline-block"></span>
                                 <span>{formatBirthday(p.birthday)}</span>
-                        <span className="w-[2px] h-[12px] bg-white/20 inline-block"></span>
                             </div>
                          )}
-                         <span>{getCountry(p.placeOfBirth)}</span>
+                         {p.placeOfBirth&&(
+                            <div className="flex gap-2 items-center ">
+                                <span className="w-[2px] h-[12px] bg-white/20 inline-block"></span>
+                                <span>{getCountry(p.placeOfBirth)}</span>
+                                </div>
+                         )}
+                        
                           </div>
                     </div>
                     </div>
@@ -182,7 +229,7 @@ const getCountry = (placeOfBirth: string | null) => {
                             <div key={cre.media.id} className=" text-white/70 w-full hover:scale-105  duration-300 ease-out hover:text-[#478A1B] cursor-pointer">
                            
                            <div onClick={()=>route.push(`/detail?id=${cre.media.id}`)} className="relative w-full group">
-                                <img className="rounded-sm h-50  w-full" src={`https://image.tmdb.org/t/p/w500/${cre.media.posterPath}`} alt="" />
+                                <img className="rounded-sm h-50 max-w-40 w-full" src={`https://image.tmdb.org/t/p/w500/${cre.media.posterPath}`} alt="" />
                                   <span className="absolute bottom-2 left-3 text-xs text-white">{cre.media.mediaType==="TV"?(`${cre.media.numberOfEpisodes} tập`):""}</span>
                            <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible">
                                <div className="absolute right-[50%] translate-x-[50%] top-[50%] -translate-y-[50%] flex gap-3 items-center ">
@@ -250,11 +297,11 @@ const getCountry = (placeOfBirth: string | null) => {
                 ))}
                  
              </div>):(<></>)}
-             <div className="text-white flex-1/3">
+             <div className="text-white flex-1/4">
                 <h3 className="text-2xl px-3">Tìm kiếm hot</h3>
                 <div className="flex flex-col gap-2 mt-5">
                    {recommend.slice(0,10).map((m,index)=>(
-                    <div key={m.id} className="flex gap-2 items-center">
+                    <div onClick={()=>route.push(`/detail?id=${m.id}`)} key={m.id} className="flex hover:text-green-500 cursor-pointer gap-2 items-center">
                         <span className={`text-2xl shrink-0 w-8 flex justify-center  ${index+1==1?"text-red-500":index+1==2?"text-orange-500":index+1===3?"text-yellow-500":"text-[rgb(107,121,153)]"}`}>{index+1}</span>
                    <span className="line-clamp-1">{m.title}</span>
                     </div>

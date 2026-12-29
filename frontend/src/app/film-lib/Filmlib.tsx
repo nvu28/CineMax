@@ -21,6 +21,7 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
     const [sapxep,setSapXep]=useState('rating')
     const [per,setPer]=useState('Phương thức sản xuất')
     const [searchdata,setSearchData]=useState<Media[]>([])
+    const [loading,setLoading]=useState(true)
     const route=useRouter()
     useEffect(() => {
     setLoaiHinhBo(initialGenre);
@@ -29,7 +30,9 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
 }, [initialGenre,initialCountry,initialGenre]);    
     useEffect(()=>{
         const fetch=async ()=>{
-            const media = await axios.get(
+            try{
+                setLoading(true)
+               const media = await axios.get(
                 "http://localhost:3001/media/allmedia",
                 {
                   params:{
@@ -41,9 +44,9 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
                   }
                 }
             )
-            const searchData= await axios.get(
-                "http://localhost:3001/media/allmedia",
-            )
+             const searchData = await axios.get(
+            "http://localhost:3001/media/country/TV/CN"
+         )
             const genremovie = await axios.get(
                 "http://localhost:3001/genres/getall/MOVIE"
             )
@@ -54,6 +57,12 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
             setGenreMovie(genremovie.data)
             setGenreTv(genretv.data)
             setMedia(media.data)
+            }catch(e){
+                console.error(e)
+            }finally{
+                setLoading(false)
+            }
+           
             }
           
         fetch()
@@ -63,7 +72,7 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
         <>
       
             
-         <Header media={searchdata.slice(20,29)}></Header>      
+         <Header media={searchdata.slice(10,20)}></Header>      
             <main className="px-15 mt-20">
                   <section className="flex gap-5 mx-2 text-md ">
                     <div className="relative cursor-pointer select-none" onClick={()=>setType("TV")}><span className={Type=="TV"?"text-white":"text-white/70"}>Phim Bộ</span>{Type=="TV"&&<span className="absolute top-8 h-[2px] w-full left-0  inline-block bg-green-500"></span>}</div>
@@ -233,7 +242,9 @@ export default function Fimllib({initialType,initialCountry,initialGenre}:{initi
                   
                         
                   </section>}
-               <GridData media={media} Type={Type}></GridData>
+               {loading?(<div className="flex justify-center items-center py-20">
+            <div className="w-10 h-10 border-4 border-white/20 border-t-green-500 rounded-full animate-spin"></div>
+        </div>):(<GridData media={media}></GridData>) }
             </main>
          <Footer></Footer>
               

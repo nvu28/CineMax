@@ -11,6 +11,7 @@ export default function Detail({id}:{id:string}){
     type Player = {
     mute: () => void;
     unMute: () => void;
+    playVideo:()=>void;
     };
     const route=useRouter()
     const [searchData,setSearchData]=useState<Media[]>([])
@@ -27,9 +28,10 @@ export default function Detail({id}:{id:string}){
     if(!date) return;
     return date?.split("-")[0]
 }
-const getMinutes=(hour:number)=>{
-    const hours=Math.floor(hour/60);
-    const minute = hour%60;
+const getMinutes=(minutes?:number)=>{
+    if (minutes == null || !Number.isFinite(minutes)) return "Chưa cập nhật";
+    const hours=Math.floor(minutes/60);
+    const minute = minutes%60;
     return `${hours} giờ ${minute} phút`
 }
 const getrating =(voteaverage:number)=>{
@@ -37,31 +39,47 @@ const getrating =(voteaverage:number)=>{
     const rating = Math.round(voteaverage*10)/10;
     return rating;
 }
+useEffect(()=>{
+    setRecommend([])
+   const getRecommend=async()=>{
+     if (!detail?.genres?.length) return;
+    const genreIds= detail.genres.map((g)=>g.genre.id);
+    const res=await axios.get( "http://localhost:3001/media/recommend",{
+        params:{
+            genres:genreIds.join(","),
+            mediaId:detail.id
+        }
+    })
+    setRecommend(res.data)
+}
+getRecommend()  
+},[detail])
+
  useEffect(()=>{
     setNav("content")
     setDetail(undefined)
     setShowTrailer(false)
     setTrailerKey(undefined)
+    setMute(true);
+    setShowFullOverview(false);
+    setInfo(undefined);
+    setRecommend([]);
         const fetch=async ()=>{
             const chinesetv = await axios.get(
             "http://localhost:3001/media/country/TV/CN"
          )
-            const detail = await axios.get(
+            const detailrp = await axios.get(
                 `http://localhost:3001/media/detail/${id}`
             )
-            const mediaType = detail.data.mediaType;
-            const relatedMedia = await axios.get(
-          `http://localhost:3001/media/type/${mediaType}`
-           );
+           
             const info = await axios.get(
                 `http://localhost:3001/person/getinfo/${id}`
             )
-            const trailer = detail.data.trailers.find(
+            const trailer = detailrp.data.trailers.find(
     (item: Trailer) => item.isPrimary
            );
-           setRecommend(relatedMedia.data)
            setInfo(info.data)
-            setDetail(detail.data)
+            setDetail(detailrp.data)
             setSearchData(chinesetv.data)
             setTrailerKey(trailer?.key)
             }
@@ -103,12 +121,18 @@ const getrating =(voteaverage:number)=>{
             playerRef.current = e.target;
             e.target.mute();
         }}
-        onEnd={()=>setShowTrailer(false)}
+        onEnd={()=>{setShowTrailer(false),playerRef.current==null}}
+        onError={(e) => {
+        console.error("YouTube Player Error:", e.data);
+        }}
+        onStateChange={(e) => {
+            console.log("YouTube Player State:", e.data);
+        }}
         className=" absolute top-1/3 left-1/2
                 w-[100%] h-[125%] ml-10
                 -translate-x-1/2
                 -translate-y-[44%]
-                 brightness-100"
+                 brightness-110"
         iframeClassName="w-full h-full"
         opts={{
             width: "100%",
@@ -132,7 +156,7 @@ const getrating =(voteaverage:number)=>{
     <div
         className="absolute inset-0 h-[600px] bg-cover "
         style={{
-            backgroundImage: `url(https://image.tmdb.org/t/p/w1280${detail.backdropPath})`
+            backgroundImage: `url(https://image.tmdb.org/t/p/w1280${detail?.backdropPath})`
         }}
     />
 )}
@@ -146,7 +170,7 @@ const getrating =(voteaverage:number)=>{
                                         #111319 0%,
                                         #111319 22%,
                                         rgba(17,19,25,0.99) 35%,
-                                        rgba(17,19,25,0.75) 42%,
+                                        rgba(17,19,25,0.75) 40%,
                                         rgba(17,19,25,0.25) 45%,
                                         transparent 85%
                                     )
@@ -217,23 +241,23 @@ const getrating =(voteaverage:number)=>{
                 <div className="text-white/50 w-full mt-2 h-6 items-center gap-1 max-w-[450px] flex">
                     <span className="text-sm min-w-max">Đạo diễn: </span>
                     <div className="line-clamp-1 w-full">
-                           {detail.directors.map((d, index) => (
+                           {detail.directors.length>0?detail.directors.map((d, index) => (
         <span className="text-white text-sm " key={index}>
             {d.person.name}
             {index < detail.directors.length - 1 && ", "}
                 </span>
-             ))}
+             )):<span>Chưa cập nhật</span>}
                     </div>
           
                
                 </div>
                 <div className="text-white/50 text-sm h-10 w-full max-h-10 max-w-[500] line-clamp-2 box-border ">
                     <span className="float-left mr-1">Diễn viên chính:  </span>
-                    {detail.cast.map((c,index)=>(
+                    {detail.cast.length>0?detail.cast.map((c,index)=>(
                         <span key={index} className="text-white">{c.person.name}
                         {index < detail.cast.length - 1 && ", "}</span>
                         
-                    ))}
+                    )):<span>Chưa cập nhật</span>}
                 </div>
                 <div className="text-white/50 text-sm w-full gap-2 relative max-w-[480px] ">
                     
@@ -412,15 +436,10 @@ const getrating =(voteaverage:number)=>{
                     </div>
                  )} 
                  {nav==="recommend"&&(
-                    <GridData media={recommend} Type={detail.mediaType}/>
+                    <GridData media={recommend}/>
                  )}
               </div>
-            </div>
-           
-           
-             
-
-           
+            </div>           
             </>
             
         )}    
