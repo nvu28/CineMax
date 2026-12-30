@@ -13,7 +13,7 @@ async function  SearchData({searchParams}:{searchParams:Promise<{key:string}>}) 
 export default async function Page({searchParams}:{searchParams:Promise<{key:string}>}){
     return (
         <>
-        <Suspense>
+        <Suspense fallback={<div>Loading...</div>}>
                 <SearchData searchParams={searchParams}></SearchData>
         </Suspense>
             

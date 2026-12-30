@@ -15,10 +15,7 @@ export const KhuvucLe= [
           name: "HongKong",
           code:"HK"
     },
-    {
-          name: "Thái Lan",
-          code:"TH"
-    },
+    
     {
           name: "Pháp",
           code:"FR"
@@ -58,10 +55,7 @@ export const KhuvucBo= [
            name: "Pháp",
           code:"FR"
    },
-    {
-          name:   "Thái Lan",
-          code:"TH"
-    },
+    
     {
           name:  "Nhật Bản",
           code:"JP"

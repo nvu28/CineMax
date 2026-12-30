@@ -49,7 +49,8 @@ export default function MovieSection({title,movies,startIndex = 0,loading}: Movi
                 transition-transform duration-300 ease-out rounded-lg overflow-hidden z-30">
                <div className="relative">
                      <div className="absolute right-5 top-30 flex gap-3 items-center ">
-                    <svg className="cursor-pointer select-none fill-[#1CC749] hover:fill-[#15d548]" viewBox="0 0 60 60" width="35" height="35">
+                    <button onClick={(e)=>{e.stopPropagation(),route.push(`/watchFilm?id=${movie.id}`)}}>
+                        <svg className="cursor-pointer select-none fill-[#1CC749] hover:fill-[#15d548]" viewBox="0 0 60 60" width="35" height="35">
                     <circle
                         cx="30"
                         cy="30"
@@ -62,6 +63,7 @@ export default function MovieSection({title,movies,startIndex = 0,loading}: Movi
                         transform="translate(33.25 30) rotate(-270) translate(-33.25 -30)"
                     />
                 </svg>
+                    </button>
                         <svg className="cursor-pointer select-none"
                     width="35"
                     height="35"
@@ -94,7 +96,7 @@ export default function MovieSection({title,movies,startIndex = 0,loading}: Movi
                 </svg>
                  
                    </div>
-                     <img src={`https://image.tmdb.org/t/p/w780/${movie.backdropPath}`} className="w-full h-40" alt="" />
+                     <img  src={`https://image.tmdb.org/t/p/w780/${movie.backdropPath}`} className="w-full h-40" alt="" />
                    <section className="bg-[rgb(26,28,34)] relative px-2 pt-3 pb-10 shadow-md">
                         
                          <h3 className="text-white/90 hover:text-green-400">{movie.title}</h3>

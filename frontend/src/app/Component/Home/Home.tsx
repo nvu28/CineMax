@@ -31,15 +31,22 @@ const getDate=(date:string|null)=>{
     if(!date) return;
     return date?.split("-")[0]
 }
-const getMinutes=(hour:number)=>{
+const getMinutes=(hour?:number)=>{
+    if(!hour) return "Chưa cập nhật";
     const hours=Math.floor(hour/60);
     const minute = hour%60;
     return `${hours} giờ ${minute} phút`
 }
-const getrating =(voteaverage:number)=>{
-    const rating = Math.round(voteaverage*10)/10;
-    return rating;
-}
+const getrating = (voteAverage?: number | null) => {
+  if (
+    typeof voteAverage !== "number" ||
+    !Number.isFinite(voteAverage)
+  ) {
+    return "Chưa đánh giá";
+  }
+
+  return Math.round(voteAverage * 10) / 10;
+};
 useEffect(()=>{
 const fetchPopular = async () => {
     try {
@@ -157,7 +164,8 @@ fetchPopular()
                     <p className="text-white text-sm w-120 line-clamp-2">{banner[currentIndex].overview}</p>
                 </div>
                <div className="flex gap-5 mt-5">
-                                <svg className="relative cursor-pointer select-none fill-[#1CC749] hover:fill-[#15d548]" viewBox="0 0 60 60" width="55" height="55">
+                  <button onClick={()=>router.push(`/watchFilm?id=${banner[currentIndex].id}`)}>
+                     <svg className="relative cursor-pointer select-none fill-[#1CC749] hover:fill-[#15d548]" viewBox="0 0 60 60" width="55" height="55">
                     <circle
                         cx="30"
                         cy="30"
@@ -170,6 +178,8 @@ fetchPopular()
                         transform="translate(33.25 30) rotate(-270) translate(-33.25 -30)"
                     />
                 </svg>
+                    </button>  
+                   
                                 <svg className="cursor-pointer select-none group"
                     width="55"
                     height="55"

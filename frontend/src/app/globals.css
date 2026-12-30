@@ -46,6 +46,23 @@
 .animate-fade {
     animation: fade 1.0s ease-in-out;
 }
+.video-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.video-scroll::-webkit-scrollbar-track {
+  background: #303239;
+  border-radius: 10px;
+}
+
+.video-scroll::-webkit-scrollbar-thumb {
+  background: #03b14b;
+  border-radius: 10px;
+}
+
+.video-scroll::-webkit-scrollbar-thumb:hover {
+  background: #02bd53;
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;

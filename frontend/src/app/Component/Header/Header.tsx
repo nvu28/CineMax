@@ -150,7 +150,7 @@ export default function Header({media,bgColor,keyword=""}:{media:Media[],bgColor
         }} className="relative w-[50%] px-3 py-[4px] bg-[rgba(255,255,255,0.2)] rounded-sm outline-none focus:outline-none flex justify-between items-center">
             <input type="text" onChange={(e)=>{setKey(e.target.value)}} ref={searchRef} value={key} autoComplete="off" onBlur={()=>setShowSearch(false)} name="search" onFocus={()=>setShowSearch(true)} className="text-[rgba(255,255,255,0.2)] mr-2 placeholder:text-[rgba(255,255,255,0.2)] text-white/70 placeholder:text-sm w-[72%] h-[27px] leading-[20px] text-sm outline-none caret-white" placeholder={media[0]?.title}/>
             <span className="w-[1px] h-4 text-bold absolute right-11 bg-[rgba(255,255,255,0.2)]"></span>
-          {key&&<span  role="button" onClick={()=>setKey("")} onMouseDown={(e)=>{e.preventDefault()}} className="absolute right-13 cursor-pointer top-[9px] bg-contain w-4 h-4 bg-[url('/icon/close.png')]" data-pb="block=search_box&amp;rpage=search_rst&amp;bstp=2"></span>}  
+          {key&&<span  role="button" onClick={()=>setKey("")} onMouseDown={(e)=>{e.preventDefault()}} style={{ backgroundImage: "url('/icon/close.png')" }} className="absolute right-13 cursor-pointer top-[9px] bg-contain w-4 h-4 " data-pb="block=search_box&amp;rpage=search_rst&amp;bstp=2"></span>}  
         <button type="submit">
             <svg className="cursor-pointer fill-white hover:fill-green-400" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg"><title>icon/search</title><g id="控件" stroke="none" strokeWidth="1" fillRule="evenodd"><g id="icon/search" fillRule="nonzero"><path d="M11.5,4 C15.6421356,4 19,7.35786438 19,11.5 C19,13.2425442 18.4057323,14.8462897 17.408807,16.1196265 L20.1793786,18.890165 C20.3746408,19.0854272 20.3746408,19.4020097 20.1793786,19.5972718 L19.4722718,20.3043786 C19.2770097,20.4996408 18.9604272,20.4996408 18.765165,20.3043786 L15.9775948,17.5173134 C14.7279648,18.4487017 13.1783637,19 11.5,19 C7.35786438,19 4,15.6421356 4,11.5 C4,7.35786438 7.35786438,4 11.5,4 Z M11.5,6 C8.46243388,6 6,8.46243388 6,11.5 C6,14.5375661 8.46243388,17 11.5,17 C14.5375661,17 17,14.5375661 17,11.5 C17,8.46243388 14.5375661,6 11.5,6 Z" id="形状结合"></path></g></g></svg>
             </button>
@@ -158,12 +158,12 @@ export default function Header({media,bgColor,keyword=""}:{media:Media[],bgColor
            {history.length>0?(<>
            <div className="flex items-end justify-between px-3 py-2">
               <span className="text-xs text-[rgba(255,255,255,0.7)] mt-2  float-start">Lịch sử tìm kiếm</span>
-              <div onClick={()=>clearHistory()} className="cursor-pointer bg-[url('/icon/trash.png')] w-4 h-4 bg-contain"></div>
+              <div onClick={()=>clearHistory()}  style={{ backgroundImage: "url('/icon/trash.png')" }} className="cursor-pointer w-4 h-4 bg-contain"></div>
            </div>
            {history.map((h,index)=>(
             <h3 key={index} onMouseDown={()=>handleSearch(h)} className="group cursor-pointer  gap-1 justify-between flex flex-wrap items-center text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 px-3 ">
               <span className="max-w-40 break-words line-clamp-2 ">{h}</span>
-              <span onClick={()=>removeHistory(h)} className=" bg-[url('/icon/close.png')] w-4 h-4 bg-contain"></span>
+              <span onClick={()=>removeHistory(h)}  style={{ backgroundImage: "url('/icon/close.png')" }} className=" w-4 h-4 bg-contain"></span>
               </h3>
            ))}
            </>):(<></>)}
