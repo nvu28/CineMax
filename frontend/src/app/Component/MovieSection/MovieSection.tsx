@@ -9,14 +9,13 @@ export default function MovieSection({title,movies,startIndex = 0,loading}: Movi
         const rating = Math.round(vote*10)/10;
         return rating;
     }
-
-   
-     const[currentIndex,setCurrentIndex]=useState(startIndex);
-     const banner=movies.slice(currentIndex,currentIndex+6);
      const getDate=(date:string|null)=>{
         if(!date) return"Chưa cập nhật";
     return date?.split("-")[0]
-}
+   }
+     const[currentIndex,setCurrentIndex]=useState(startIndex);
+     const banner=movies.slice(currentIndex,currentIndex+6);
+    
     if (loading) {
         return (
             <section className="my-12">

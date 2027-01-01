@@ -63,6 +63,126 @@
 .video-scroll::-webkit-scrollbar-thumb:hover {
   background: #02bd53;
 }
+.sound-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: wave 0.9s ease-in-out infinite;
+}
+
+
+.sound-bar-3 {
+  --min: 0.32;
+  --max: 1;
+  animation-delay: -0.3s;
+}
+
+
+.sound-bar-2 {
+  --min: 0.5333;
+  --max: 1.6667;
+  animation-delay: 0s;
+}
+
+
+.sound-bar-1 {
+  --min: 0.4;
+  --max: 1.25;
+  animation-delay: -0.6s;
+}
+
+@keyframes wave {
+  0%, 100% {
+    transform: scaleY(var(--min));
+  }
+
+  40% {
+    transform: scaleY(var(--max));
+  }
+}
+.progress-wrapper {
+    width: 100%;
+    height: 15px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+.video-progress {
+    appearance: none;
+    display: block;
+    height: 4px;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    transition: height 0.2s ease;
+}
+
+.progress-wrapper:hover .video-progress,
+.progress-wrapper .video-progress:active {
+    height: 7px;
+}
+
+.video-progress::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+
+    background: #fff;
+    opacity: 0;
+
+    box-shadow: 0 0 0 5px rgba(75, 197, 138, 0.18);
+
+    transition: opacity 0.2s ease;
+}
+
+.progress-wrapper:hover .video-progress::-webkit-slider-thumb,
+.progress-wrapper .video-progress:active::-webkit-slider-thumb {
+    opacity: 1;
+}
+
+.video-progress::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+
+    background: #fff;
+    opacity: 0;
+
+    box-shadow: 0 0 0 5px rgba(75, 197, 138, 0.18);
+
+    transition: opacity 0.2s ease;
+}
+
+.video-progress:hover::-moz-range-thumb,
+.video-progress:active::-moz-range-thumb {
+    opacity: 1;
+}
+.volume-vertical {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 4px;
+    height: 125px;
+    border-radius: 4px;
+}
+
+.volume-vertical::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: white;
+}
+
+.volume-vertical::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border: none;
+    border-radius: 50%;
+    background: white;
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
