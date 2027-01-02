@@ -360,6 +360,7 @@ console.log(failed);
                         firstAirDate:true,
                         runtimeMinutes:true,
                         numberOfEpisodes:true,
+                        voteAverage:true,
                         genres:{
                             select:{
                                 genre:{
@@ -665,7 +666,7 @@ console.log(failed);
     const { credits, ...mediaDetail } = media;
            const cast = media.credits
         .filter(item => item.creditType === "CAST")
-        .slice(0, 15);
+        .slice(0, 10);
 
     const directors = media.credits
         .filter(item =>
@@ -681,11 +682,12 @@ console.log(failed);
                 [
                     this.prisma.media.findMany({
                 where:{
+                   
                     title:{
                         contains:key,
                         mode:"insensitive"
                     }
-                },
+                    },
                 select:{
                     id:true,
                     title:true,
@@ -819,6 +821,7 @@ console.log(failed);
                                     select:{
                                         id:true,
                                         name:true,
+                                        
                                     }
                                     
                                 }

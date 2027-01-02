@@ -7,13 +7,13 @@ import YouTube,{YouTubePlayer} from "react-youtube";
 import { useRouter } from "next/navigation";
 
 
+
 export default function WatchFilm({id}:{id:number}){
     const playerRef = useRef<YouTubePlayer | null>(null);
     const containerRef=useRef<HTMLDivElement>(null);
     const seekingRef = useRef(false);
     const seekTimeRef=useRef(0)
     const pendingRef = useRef<{ time: number; at: number } | null>(null);
-    const [ready, setReady] = useState(false);
 
     const [playing, setPlaying] = useState(false);
 
@@ -55,13 +55,20 @@ export default function WatchFilm({id}:{id:number}){
      const [searchdata,setSearchData]=useState<Media[]>([])
      const [loading ,setLoading]=useState(true)
      const [detail,setDetail]= useState<Detail>()
-     const [info,setInfo]=useState<Info>()
+     const[showFullOverview,setShowFullOverview]=useState(false)
+     const [hoverIndex, setHoverIndex] = useState<number>(0);
        const[recommend,setRecommend]=useState<Media[]>([])
      const totalEpisodes = detail?.numberOfEpisodes ?? 1;
+      
     const episode = [
         ...Array.from({length:Math.min(50,totalEpisodes)},(_,i)=>i+1),
         ...(totalEpisodes>50?['...',totalEpisodes]:[])
     ]
+    const[currentIndexCa,setCurrentIndexCa]=useState(0);
+    const[currentIndexRc,setCurrentIndexRc]=useState(0);
+    const totalcast = [...(detail?.directors??[]),...(detail?.cast??[])]
+    const  recommendations = recommend.slice(currentIndexRc, currentIndexRc + 6);
+     const infocast=totalcast.slice(currentIndexCa,currentIndexCa+6);
     const formatTime = (seconds?:number)=>{
           const total = Math.floor(seconds||0)
         const minutes = Math.floor((total % 3600) / 60);
@@ -163,27 +170,31 @@ useEffect(() => {
         setDetail(undefined)
         setMuted(true)
         setTrailerKey(undefined)
-        setInfo(undefined)
-        setReady(false);
         setPlaying(false);
         setCurrentTime(0);
         setDuration(0);
         setSpeed(1);
+        setLoading(true)
+        setShowFullOverview(false)
+        setHoverIndex(0)
         const fetch=async ()=>{
-        //     const chinesetv = await axios.get(
-        //     "http://localhost:3001/media/country/TV/CN"
-        //  )
+            try{
+           const searchData = await axios.get(
+            "http://localhost:3001/media/country/TV/CN"
+         )
             const detailrp = await axios.get(
                 `http://localhost:3001/media/detail/${id}`
             )
            
-            const info = await axios.get(
-                `http://localhost:3001/person/getinfo/${id}`
-            )
             const trailer=detailrp.data.trailers.find((item:Trailer)=>item.isPrimary)
-            setInfo(info.data)
             setDetail(detailrp.data)
-            setTrailerKey(trailer?.key)
+            setSearchData(searchData.data)
+            setTrailerKey(trailer?.key)}
+            catch(e){
+                console.error(e)
+            }finally{
+                setLoading(false)
+            }
         }
         fetch()
      },[id])
@@ -211,30 +222,11 @@ useEffect(()=>{
         document.removeEventListener("fullscreenchange",handlefullscreen)
     }
 },[])
-     useEffect(()=>{
-        const fetch=async ()=>{
-            try{
-                setLoading(true)
-             const searchData = await axios.get(
-            "http://localhost:3001/media/country/TV/CN"
-         )
-            setSearchData(searchData.data)
-            }catch(e){
-                console.error(e)
-            }finally{
-                setLoading(false)
-            }
-           
-            }
-          
-        fetch()
-        },[])
     return (
         <>
         <Header media={searchdata} bgColor="bg-[rgb(28,29,32)]"></Header>
-       {detail&& <main className="px-23 bg-[rgb(17,19,25)]">
-            {loading?(<div className="flex justify-center items-center py-20">
-            <div className="w-10 h-10 border-4 border-white/20 border-t-green-500 rounded-full animate-spin"></div></div>):
+       {loading?( <div className="flex justify-center items-center py-20">
+            <div className="w-10 h-10 border-4 border-white/20 border-t-green-500 rounded-full animate-spin"></div></div>):detail&& <main className="px-23 bg-[rgb(17,19,25)]">
               <div className="mt-22">
                    <section className="flex ">
                   
@@ -247,7 +239,7 @@ useEffect(()=>{
              videoId={trailerKey!}
              onReady={(e)=>{playerRef.current=e.target,setDuration(e.target.getDuration()||0),
                 setSpeeds(e.target.getAvailablePlaybackRates()),e.target.setVolume(volume)
-                if(muted){e.target.mute()} setReady(true)
+                if(muted){e.target.mute()} 
              }}
             onStateChange={(e)=>{
                 setPlaying(e.data===1);
@@ -358,7 +350,7 @@ useEffect(()=>{
                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 pb-5 z-20 invisible opacity-0 group-hover/speed:visible group-hover/speed:opacity-100">
                      <div className="bg-black/80 text-white/80 rounded-sm">
                            {speeds.toReversed().filter((s)=>[0.75, 1, 1.25, 1.5, 2].includes(s)).map((s, index) => (
-                        <div key={index} onClick={()=>changeSpeed(s)} className="px-22 py-4 flex justify-center hover:bg-white/40 py-1 text-xs">
+                        <div key={s} onClick={()=>changeSpeed(s)} className="px-22 py-4 flex justify-center hover:bg-white/40 py-1 text-xs">
                             {s===speed?<span className="text-green-400">{s}X</span>:<span>{s}X</span>}
                         </div>
                     ))}
@@ -524,7 +516,7 @@ useEffect(()=>{
                 <span>Thành viên VIP xem toàn tập</span>
                 <div className="grid grid-cols-5 gap-3">
                     {episode.map((e,index)=>
-                    <button className="hover:text-green-400 text-lg cursor-pointer bg-[rgb(35,37,43)] rounded-xs w-10 h-10 text-sm font-400 text-white" key={index}>
+                    <button className="hover:text-green-400 text-lg cursor-pointer bg-[rgb(35,37,43)] rounded-xs w-10 h-10 text-sm font-400 text-white" key={`${e}-${index}`}>
                          {e}
                     </button>
                  )}
@@ -562,8 +554,8 @@ useEffect(()=>{
              </div>
              
              </section>
-             <section className="mt-5">
-                   <div className="text-white">
+             <section className="mt-7 flex">
+                   <div className="text-white w-full mr-18">
                       <h2 className="text-2xl font-bold">{detail.title}</h2>
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1">
@@ -576,35 +568,137 @@ useEffect(()=>{
                            <span className="text-white text-sm">{detail.mediaType==="TV"?(`${detail.numberOfEpisodes} tập`):(`${detail.runtimeMinutes?(`${detail.runtimeMinutes} phút`):(``)}`)}</span>    
                       </div>
                       <div className="flex flex-wrap gap-2 mt-2">
-                            {detail.countries.map((i)=>(<span key={i.country.name} className="text-white bg-[#2D2F33] px-[4px] rounded-xs text-xs py-[2px]">{i.country.name}</span>))}
-                        {detail.genres.map((i)=>( <span key={i.genre.name} className="text-white bg-[#2D2F33] px-[4px] rounded-xs text-xs py-[2px]">{i.genre.name}</span>))}
+                            {detail.countries.map((i)=>(<span key={i.country.id} className="text-white bg-[#2D2F33] px-[4px] rounded-xs text-xs py-[2px]">{i.country.name}</span>))}
+                        {detail.genres.map((i)=>( <span key={i.genre.id} className="text-white bg-[#2D2F33] px-[4px] rounded-xs text-xs py-[2px]">{i.genre.name}</span>))}
                          </div>
-                         <div className="mt-3">
+                         <div className="mt-3 relative w-fit pb-5 border-b border-b-white/20">
                             
-                            <p className="text-white text-sm line-clamp-1">
+                            <div className={`text-white relative text-sm flex-wrap ${!showFullOverview?"line-clamp-2":""}`}>
                               <span className="text-sm float-left text-white/70 mr-1">Miêu tả: </span>
-                              <span>{detail.overview}</span>  </p>
+                              <p>{detail.overview}</p>
+                               <div onClick={()=>setShowFullOverview(prev=>!prev)} className={`absolute pl-10 items-center cursor-pointer flex gap-1 ${!showFullOverview?"bottom-0":"-bottom-2"} right-0 bg-[linear-gradient(90deg,rgba(17,19,25,0)_0%,rgb(17,19,25)_20%)]`}>
+                                 <span className="hover:text-green-500">{showFullOverview?"Thu gọn giới thiệu":"Hiển thị thêm"}</span>  
+                                        <svg className={`${showFullOverview?"rotate-180":""} transition-transform duration-300`} width="12px" height="12px" viewBox="0 0 12 12" version="1.1" xmlns="http://www.w3.org/2000/svg"><g id="UI" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd"><g id="1024/tab01" transform="translate(-532.000000, -407.000000)" fillRule="nonzero"><g id="上部分" transform="translate(64.000000, 0.000000)"><g id="05-地区/配音/人员/简介" transform="translate(0.000000, 266.000000)"><g id="more" transform="translate(0.000000, 72.000000)"><g id="编组" transform="translate(468.500000, 68.000000)"><path d="M9.65685425,3.15685425 L9.65685425,4.07685425 C9.65690688,4.35299662 9.43304925,4.57685425 9.15690688,4.57685425 C9.15688933,4.57685425 9.15687179,4.57685425 9.15685425,4.57680162 L3.57685425,4.57621425 L3.57685425,4.57621425 L3.57685425,10.1568542 C3.57685425,10.4329966 3.35299662,10.6568542 3.07685425,10.6568542 L2.15685425,10.6568542 C1.88071187,10.6568542 1.65685425,10.4329966 1.65685425,10.1568542 L1.65685425,3.93685425 L1.65685425,3.93685425 C1.65685425,3.2620627 2.17901604,2.70922857 2.84132635,2.66036512 L9.15685432,2.65711181 C9.43299652,2.65671207 9.65696943,2.88045435 9.65711168,3.15659669 C9.65711173,3.15668254 9.65711175,3.15676839 9.65685425,3.15685425 Z" id="路径" fillOpacity="0.702969638" fill="#000000" transform="translate(5.656854, 6.656854) scale(-1, 1) rotate(-135.000000) translate(-5.656854, -6.656854) "></path><path d="M9.65685425,2.15685425 L9.65685425,3.07685425 C9.65690688,3.35299662 9.43304925,3.57685425 9.15690688,3.57685425 C9.15688933,3.57685425 9.15687179,3.57685425 9.15685425,3.57680162 L3.57685425,3.57621425 L3.57685425,3.57621425 L3.57685425,9.15685425 C3.57685425,9.43299662 3.35299662,9.65685425 3.07685425,9.65685425 L2.15685425,9.65685425 C1.88071187,9.65685425 1.65685425,9.43299662 1.65685425,9.15685425 L1.65685425,2.93685425 L1.65685425,2.93685425 C1.65685425,2.2620627 2.17901604,1.70922857 2.84132635,1.66036512 L9.15685432,1.65711181 C9.43299652,1.65671207 9.65696943,1.88045435 9.65711168,2.15659669 C9.65711173,2.15668254 9.65711175,2.15676839 9.65685425,2.15685425 Z" id="路径备份" fill="#1CC749" transform="translate(5.656854, 5.656854) scale(-1, 1) rotate(-135.000000) translate(-5.656854, -5.656854) "></path></g></g></g></g></g></g></svg>          
+                              </div>
+                            </div>
+                             
+                            {infocast.length>0?(
+                             <div className="grid grid-cols-6 relative gap-11 mb-3 mt-10 h-fit">
+                            {infocast.map((i)=>(
+                                <div key={i.person.id} className="flex cursor-pointer hover:scale-110 group flex-col w-fit justify-center items-center gap-2">
+                                     <img className="w-32 shrink-0 object-cover group-hover:border-2 group-hover:border-green-500 h-32 aspect-square" style={{borderRadius:"100%"}} src={i.person.profilePath?`https://image.tmdb.org/t/p/w500${i.person?.profilePath}`:"/icon/avatardefault.jpg"} alt={i.person.name} />
+                                <span className="text-white group-hover:text-green-500 rounded-xs text-xs w-fit">{i.person.name}</span>
+                                <span className="text-xs text-white/70">{i.department==="Directing"?"Đạo diễn":"Diễn viên chính"}</span>
+                                </div>     
+                           ))}
+                              
+                             {currentIndexCa>0  &&  <button onClick={()=>setCurrentIndexCa((prev)=>Math.max(0, prev - 6))} className="absolute group z-30 -left-12 top-[35%] -translate-y-1/2 cursor-pointer"><svg width="25px" height="35px" viewBox="0 0 29 39" transform="rotate(180)" version="1.1" xmlns="http://www.w3.org/2000/svg"><defs><path d="M1001.5057,187.169783 L1001.5057,189.489783 C1001.50581,190.042067 1001.05809,190.489783 1000.50581,190.489783 C1000.50577,190.489783 1000.50573,190.489783 1000.5057,190.489677 L987.8257,190.488343 L987.8257,190.488343 L987.8257,203.169783 C987.8257,203.722067 987.377985,204.169783 986.8257,204.169783 L984.5057,204.169783 C983.953415,204.169783 983.5057,203.722067 983.5057,203.169783 L983.5057,189.049783 L983.5057,189.049783 C983.5057,187.531502 984.680564,186.287625 986.170762,186.177682 L986.3857,186.169783 L989.447804,186.169783 L1000.5057,186.169783 C1001.05798,186.169783 1001.5057,186.617498 1001.5057,187.169783 Z" id="path-arrow-focus"></path><filter x="-61.1%" y="-61.1%" width="222.2%" height="222.2%" filterUnits="objectBoundingBox" id="filter-2"><feMorphology radius="0.5" operator="dilate" in="SourceAlpha" result="shadowSpreadOuter1"></feMorphology><feOffset dx="0" dy="0" in="shadowSpreadOuter1" result="shadowOffsetOuter1"></feOffset><feGaussianBlur stdDeviation="3.5" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur><feComposite in="shadowBlurOuter1" in2="SourceAlpha" operator="out" result="shadowBlurOuter1"></feComposite><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" type="matrix" in="shadowBlurOuter1"></feColorMatrix></filter></defs><g id="控件" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd"><g id="Banner/1024备份" transform="translate(-982.000000, -175.000000)" fillRule="nonzero"><g id="箭头+阴影" transform="translate(992.505700, 195.169783) scale(-1, 1) rotate(-45.000000) translate(-992.505700, -195.169783) "><use fill="black" fillOpacity="1" filter="url(#filter-2)" href="#path-arrow-focus"></use><path strokeOpacity="0.157501434" stroke="#000000" strokeWidth="0.5" d="M1000.5057,185.919783 C1000.85088,185.919783 1001.16338,186.059694 1001.38958,186.285899 C1001.61579,186.512105 1001.7557,186.824605 1001.7557,187.169783 L1001.7557,187.169783 L1001.7557,189.489735 C1001.75576,189.8085 1001.63646,190.099384 1001.4401,190.320201 C1001.23827,190.547158 1000.95495,190.699931 1000.63615,190.733049 L1000.63615,190.733049 L988.0757,190.738239 L988.0757,203.169783 C988.0757,203.51496 987.935789,203.82746 987.709583,204.053666 C987.483378,204.279871 987.170878,204.419783 986.8257,204.419783 L986.8257,204.419783 L984.5057,204.419783 C984.160522,204.419783 983.848022,204.279871 983.621816,204.053666 C983.395611,203.82746 983.2557,203.51496 983.2557,203.169783 L983.2557,203.169783 L983.2557,189.049783 C983.2557,188.227768 983.57259,187.479774 984.09084,186.921263 C984.614966,186.356419 985.345098,185.985505 986.161672,185.927687 L986.161672,185.927687 Z" className="fill-white/70 group-hover:fill-white" fillRule="evenodd"></path></g></g></g></svg></button>}
+                           {currentIndexCa + 6 < totalcast.length&&  <button onClick={()=>setCurrentIndexCa((prev)=>Math.min(prev + 6, Math.max(0, totalcast.length - 6)))} className="absolute group -right-12 top-[35%] -translate-y-1/2 z-30 cursor-pointer"><svg width="25px" height="35px" viewBox="0 0 29 39" version="1.1" xmlns="http://www.w3.org/2000/svg"><defs><path d="M1001.5057,187.169783 L1001.5057,189.489783 C1001.50581,190.042067 1001.05809,190.489783 1000.50581,190.489783 C1000.50577,190.489783 1000.50573,190.489783 1000.5057,190.489677 L987.8257,190.488343 L987.8257,190.488343 L987.8257,203.169783 C987.8257,203.722067 987.377985,204.169783 986.8257,204.169783 L984.5057,204.169783 C983.953415,204.169783 983.5057,203.722067 983.5057,203.169783 L983.5057,189.049783 L983.5057,189.049783 C983.5057,187.531502 984.680564,186.287625 986.170762,186.177682 L986.3857,186.169783 L989.447804,186.169783 L1000.5057,186.169783 C1001.05798,186.169783 1001.5057,186.617498 1001.5057,187.169783 Z" id="path-arrow-focus"></path><filter x="-61.1%" y="-61.1%" width="222.2%" height="222.2%" filterUnits="objectBoundingBox" id="filter-2"><feMorphology radius="0.5" operator="dilate" in="SourceAlpha" result="shadowSpreadOuter1"></feMorphology><feOffset dx="0" dy="0" in="shadowSpreadOuter1" result="shadowOffsetOuter1"></feOffset><feGaussianBlur stdDeviation="3.5" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur><feComposite in="shadowBlurOuter1" in2="SourceAlpha" operator="out" result="shadowBlurOuter1"></feComposite><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" type="matrix" in="shadowBlurOuter1"></feColorMatrix></filter></defs><g id="控件" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd"><g id="Banner/1024备份" transform="translate(-982.000000, -175.000000)" fillRule="nonzero"><g id="箭头+阴影" transform="translate(992.505700, 195.169783) scale(-1, 1) rotate(-45.000000) translate(-992.505700, -195.169783) "><use fill="black" fillOpacity="1" filter="url(#filter-2)" href="#path-arrow-focus"></use><path strokeOpacity="0.157501434" stroke="#000000" strokeWidth="0.5" d="M1000.5057,185.919783 C1000.85088,185.919783 1001.16338,186.059694 1001.38958,186.285899 C1001.61579,186.512105 1001.7557,186.824605 1001.7557,187.169783 L1001.7557,187.169783 L1001.7557,189.489735 C1001.75576,189.8085 1001.63646,190.099384 1001.4401,190.320201 C1001.23827,190.547158 1000.95495,190.699931 1000.63615,190.733049 L1000.63615,190.733049 L988.0757,190.738239 L988.0757,203.169783 C988.0757,203.51496 987.935789,203.82746 987.709583,204.053666 C987.483378,204.279871 987.170878,204.419783 986.8257,204.419783 L986.8257,204.419783 L984.5057,204.419783 C984.160522,204.419783 983.848022,204.279871 983.621816,204.053666 C983.395611,203.82746 983.2557,203.51496 983.2557,203.169783 L983.2557,203.169783 L983.2557,189.049783 C983.2557,188.227768 983.57259,187.479774 984.09084,186.921263 C984.614966,186.356419 985.345098,185.985505 986.161672,185.927687 L986.161672,185.927687 Z" className="fill-white/70 group-hover:fill-white" fillRule="evenodd"></path></g></g></g></svg></button>}  
                          </div>
-                         <div className="flex gap-3">
-                            {[...detail.directors,...detail.cast].map((i)=>(
-                                <div key={i.person.id} className="flex flex-col items-center">
-                                     <img src={`https://image.tmdb.org/t/p/w500${i.person?.profilePath}`} alt={i.person.name} />
-                                <span className="text-white bg-[#2D2F33] px-[4px] rounded-xs text-xs py-[2px]">{i.person.name}</span>
+                         ):(<div className="text-white mt-3">Chưa có thông tin diễn viên</div>)}
+                         </div>
+                        
+                        <div className="mt-10">
+                            <h3 className="text-2xl font-bold">Đề xuất cho bạn</h3>
+                            <div className="grid select-none relative grid-cols-6 gap-3 mt-5">
+                                {recommendations.map((m)=>(
+                          <div key={m.id} className=" text-white/70 w-full hover:scale-105 group duration-300 ease-out hover:text-[#478A1B] cursor-pointer">
+                           
+                           <div onClick={()=>router.push(`/detail?id=${m.id}`)} className="relative w-full group">
+                                <img className="rounded-sm h-52 w-full" src={`https://image.tmdb.org/t/p/w500/${m.posterPath}`} alt="" />
+                                  <span className="absolute bottom-2 left-3 text-xs text-white">{m.mediaType==="TV"?(`${m.numberOfEpisodes} tập`):""}</span>
+                           <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible">
+                               <div className="absolute right-[50%] translate-x-[50%] top-[50%] -translate-y-[50%] flex gap-3 items-center ">
+                    <svg onClick={(e)=>{router.push(`/watchFilm?id=${m.id}`),e.stopPropagation()}} className="cursor-pointer select-none fill-[#1CC749] hover:fill-[#15d548]" viewBox="0 0 60 60" width="32" height="32">
+                    <circle
+                        cx="30"
+                        cy="30"
+                        r="30"
+                    />
+
+                    <path
+                        d="M35.7461509,22.4942263 L45.1405996,36.5858994 C46.059657,37.9644855 45.6871354,39.8270935 44.3085493,40.7461509 C43.8157468,41.0746859 43.2367237,41.25 42.6444487,41.25 L23.8555513,41.25 C22.198697,41.25 20.8555513,39.9068542 20.8555513,38.25 C20.8555513,37.657725 21.0308654,37.078702 21.3594004,36.5858994 L30.7538491,22.4942263 C31.6729065,21.1156403 33.5355145,20.7431187 34.9141006,21.662176 C35.2436575,21.8818806 35.5264463,22.1646695 35.7461509,22.4942263 Z"
+                        fill="#000000"
+                        transform="translate(33.25 30) rotate(-270) translate(-33.25 -30)"
+                    />
+                   </svg>
+                        </div>
+                 <div className="absolute bottom-[2%] right-2">
+                      <svg className="cursor-pointer select-none"
+                    width="32"
+                    height="32"
+                    viewBox="0 0 60 60"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <g
+                        id="Btn-Add-Normal"
+                        stroke="none"
+                        strokeWidth="1"
+                        fill="none"
+                        fillRule="evenodd"
+                    >
+                        <circle
+                    className="transition-colors hover:fill-white"
+                            id="bg"
+                            fillOpacity="1"
+                            fill="rgb(243, 235, 235)"
+                            cx="30"
+                            cy="30"
+                            r="30"
+                        />
+
+                        <path
+                            d="M29.3055556,17.25 C29.6890866,17.25 30,17.5609134 30,17.9444444 L30,19.3888889 C30,19.77242 29.6890866,20.0833333 29.3055556,20.0833333 L22.9166667,20.0833333 L22.9166667,39.724 L28.6396082,34.9562398 C29.3713667,34.346441 30.4106369,34.302884 31.1863257,34.8255686 L31.3603918,34.9562398 L37.0833333,39.7254167 L37.0833333,33.5277778 C37.0833333,33.1442467 37.3942467,32.8333333 37.7777778,32.8333333 L39.2222222,32.8333333 C39.6057533,32.8333333 39.9166667,33.1442467 39.9166667,33.5277778 L39.9166667,41.2376789 C39.9166667,42.4112764 38.9652794,43.3627321 37.7916667,43.3627321 C37.3655561,43.3627321 36.9510168,43.2346313 36.6007867,42.9976358 L36.4312748,42.8701491 L30,37.50975 L23.5687252,42.8701491 C22.7234861,43.574515 21.4929682,43.5114751 20.7233835,42.7579578 L20.5758631,42.5980707 C20.3030814,42.2707327 20.1360669,41.8703014 20.0939154,41.4495208 L20.0833333,41.2376789 L20.0833333,20.0833333 C20.0833333,18.5896541 21.2391602,17.3659327 22.7052117,17.2577715 L22.9166667,17.25 L29.3055556,17.25 Z M39.2222222,17.25 C39.6057533,17.25 39.9166667,17.5609134 39.9166667,17.9444444 L39.9163333,21.499 L43.4722222,21.5 C43.8557533,21.5 44.1666667,21.8109134 44.1666667,22.1944444 L44.1666667,23.6388889 C44.1666667,24.02242 43.8557533,24.3333333 43.4722222,24.3333333 L39.9163333,24.333 L39.9166667,27.8888889 C39.9166667,28.27242 39.6057533,28.5833333 39.2222222,28.5833333 L37.7777778,28.5833333 C37.3942467,28.5833333 37.0833333,28.27242 37.0833333,27.8888889 L37.0823333,24.333 L33.5277778,24.3333333 C33.1442467,24.3333333 32.8333333,24.02242 32.8333333,23.6388889 L32.8333333,22.1944444 C32.8333333,21.8109134 33.1442467,21.5 33.5277778,21.5 L37.0823333,21.499 L37.0833333,17.9444444 C37.0833333,17.5609134 37.3942467,17.25 37.7777778,17.25 L39.2222222,17.25 Z"
+                            fill="#111319"
+                            fillRule="nonzero"
+                        />
+                    </g>
+                </svg>
+                 </div>
+                           </div>
+                           </div>
+                            <h3 className="mt-2 h-4 text-sm text-white/80 group-hover:text-green-500">{m.title}</h3>
+                         
+                       </div>
+                    ))}
+                     {currentIndexRc>0  &&  <button onClick={()=>setCurrentIndexRc((prev)=>Math.max(0, prev - 6))} className="absolute select-none group z-30 -left-12 top-[50%] -translate-y-1/2 cursor-pointer"><svg width="25px" height="35px" viewBox="0 0 29 39" transform="rotate(180)" version="1.1" xmlns="http://www.w3.org/2000/svg"><defs><path d="M1001.5057,187.169783 L1001.5057,189.489783 C1001.50581,190.042067 1001.05809,190.489783 1000.50581,190.489783 C1000.50577,190.489783 1000.50573,190.489783 1000.5057,190.489677 L987.8257,190.488343 L987.8257,190.488343 L987.8257,203.169783 C987.8257,203.722067 987.377985,204.169783 986.8257,204.169783 L984.5057,204.169783 C983.953415,204.169783 983.5057,203.722067 983.5057,203.169783 L983.5057,189.049783 L983.5057,189.049783 C983.5057,187.531502 984.680564,186.287625 986.170762,186.177682 L986.3857,186.169783 L989.447804,186.169783 L1000.5057,186.169783 C1001.05798,186.169783 1001.5057,186.617498 1001.5057,187.169783 Z" id="path-arrow-focus"></path><filter x="-61.1%" y="-61.1%" width="222.2%" height="222.2%" filterUnits="objectBoundingBox" id="filter-2"><feMorphology radius="0.5" operator="dilate" in="SourceAlpha" result="shadowSpreadOuter1"></feMorphology><feOffset dx="0" dy="0" in="shadowSpreadOuter1" result="shadowOffsetOuter1"></feOffset><feGaussianBlur stdDeviation="3.5" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur><feComposite in="shadowBlurOuter1" in2="SourceAlpha" operator="out" result="shadowBlurOuter1"></feComposite><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" type="matrix" in="shadowBlurOuter1"></feColorMatrix></filter></defs><g id="控件" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd"><g id="Banner/1024备份" transform="translate(-982.000000, -175.000000)" fillRule="nonzero"><g id="箭头+阴影" transform="translate(992.505700, 195.169783) scale(-1, 1) rotate(-45.000000) translate(-992.505700, -195.169783) "><use fill="black" fillOpacity="1" filter="url(#filter-2)" href="#path-arrow-focus"></use><path strokeOpacity="0.157501434" stroke="#000000" strokeWidth="0.5" d="M1000.5057,185.919783 C1000.85088,185.919783 1001.16338,186.059694 1001.38958,186.285899 C1001.61579,186.512105 1001.7557,186.824605 1001.7557,187.169783 L1001.7557,187.169783 L1001.7557,189.489735 C1001.75576,189.8085 1001.63646,190.099384 1001.4401,190.320201 C1001.23827,190.547158 1000.95495,190.699931 1000.63615,190.733049 L1000.63615,190.733049 L988.0757,190.738239 L988.0757,203.169783 C988.0757,203.51496 987.935789,203.82746 987.709583,204.053666 C987.483378,204.279871 987.170878,204.419783 986.8257,204.419783 L986.8257,204.419783 L984.5057,204.419783 C984.160522,204.419783 983.848022,204.279871 983.621816,204.053666 C983.395611,203.82746 983.2557,203.51496 983.2557,203.169783 L983.2557,203.169783 L983.2557,189.049783 C983.2557,188.227768 983.57259,187.479774 984.09084,186.921263 C984.614966,186.356419 985.345098,185.985505 986.161672,185.927687 L986.161672,185.927687 Z" className="fill-white/70 group-hover:fill-white" fillRule="evenodd"></path></g></g></g></svg></button>}
+                           {currentIndexRc + 6 < recommend.length&&  <button onClick={()=>setCurrentIndexRc((prev)=>Math.min(prev + 6, Math.max(0, recommend.length - 6)))} className="absolute select-none group -right-12 top-[50%] -translate-y-1/2 z-30 cursor-pointer"><svg width="25px" height="35px" viewBox="0 0 29 39" version="1.1" xmlns="http://www.w3.org/2000/svg"><defs><path d="M1001.5057,187.169783 L1001.5057,189.489783 C1001.50581,190.042067 1001.05809,190.489783 1000.50581,190.489783 C1000.50577,190.489783 1000.50573,190.489783 1000.5057,190.489677 L987.8257,190.488343 L987.8257,190.488343 L987.8257,203.169783 C987.8257,203.722067 987.377985,204.169783 986.8257,204.169783 L984.5057,204.169783 C983.953415,204.169783 983.5057,203.722067 983.5057,203.169783 L983.5057,189.049783 L983.5057,189.049783 C983.5057,187.531502 984.680564,186.287625 986.170762,186.177682 L986.3857,186.169783 L989.447804,186.169783 L1000.5057,186.169783 C1001.05798,186.169783 1001.5057,186.617498 1001.5057,187.169783 Z" id="path-arrow-focus"></path><filter x="-61.1%" y="-61.1%" width="222.2%" height="222.2%" filterUnits="objectBoundingBox" id="filter-2"><feMorphology radius="0.5" operator="dilate" in="SourceAlpha" result="shadowSpreadOuter1"></feMorphology><feOffset dx="0" dy="0" in="shadowSpreadOuter1" result="shadowOffsetOuter1"></feOffset><feGaussianBlur stdDeviation="3.5" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur><feComposite in="shadowBlurOuter1" in2="SourceAlpha" operator="out" result="shadowBlurOuter1"></feComposite><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" type="matrix" in="shadowBlurOuter1"></feColorMatrix></filter></defs><g id="控件" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd"><g id="Banner/1024备份" transform="translate(-982.000000, -175.000000)" fillRule="nonzero"><g id="箭头+阴影" transform="translate(992.505700, 195.169783) scale(-1, 1) rotate(-45.000000) translate(-992.505700, -195.169783) "><use fill="black" fillOpacity="1" filter="url(#filter-2)" href="#path-arrow-focus"></use><path strokeOpacity="0.157501434" stroke="#000000" strokeWidth="0.5" d="M1000.5057,185.919783 C1000.85088,185.919783 1001.16338,186.059694 1001.38958,186.285899 C1001.61579,186.512105 1001.7557,186.824605 1001.7557,187.169783 L1001.7557,187.169783 L1001.7557,189.489735 C1001.75576,189.8085 1001.63646,190.099384 1001.4401,190.320201 C1001.23827,190.547158 1000.95495,190.699931 1000.63615,190.733049 L1000.63615,190.733049 L988.0757,190.738239 L988.0757,203.169783 C988.0757,203.51496 987.935789,203.82746 987.709583,204.053666 C987.483378,204.279871 987.170878,204.419783 986.8257,204.419783 L986.8257,204.419783 L984.5057,204.419783 C984.160522,204.419783 983.848022,204.279871 983.621816,204.053666 C983.395611,203.82746 983.2557,203.51496 983.2557,203.169783 L983.2557,203.169783 L983.2557,189.049783 C983.2557,188.227768 983.57259,187.479774 984.09084,186.921263 C984.614966,186.356419 985.345098,185.985505 986.161672,185.927687 L986.161672,185.927687 Z" className="fill-white/70 group-hover:fill-white" fillRule="evenodd"></path></g></g></g></svg></button>}  
+                          </div>
+                        </div>
+                         
+                   </div>
+                   <div className="">
+                      <h2 className="text-white text-2xl font-bold px-4">Bảng Xếp Hạng</h2>
+                      <div className="flex flex-col mt-2 gap-2">
+                         {
+                            searchdata.slice(0,8).map((item,index)=>(<div key={item.id} onMouseEnter={()=>setHoverIndex(index)} onClick={()=>router.push(`/detail?id=${item.id}`)} className={`${hoverIndex===index?"bg-[#1E1F25]":""} px-5 py-2 rounded-sm`}>
+                             <div   className="w-60 mb-1 group flex items-start gap-3 cursor-pointer">
+                                    <div>
+                                    <span className={`${index+1<=3?"text-green-500":"text-white"} text-sm font-bold`}>{index+1}</span>
+                                    </div>
+                                  
+                                     <div className="transition-all duration-300 ease-in-out">
+                                     <span className=" text-white text-sm">{item.title}</span>
+                                      {hoverIndex===index&&(  <img className="w-22 h-31 rounded-sm" src={`https://image.tmdb.org/t/p/w500${item.posterPath}`} alt={item.title} />
+                                  )}  
                                 </div>
                                 
-                            ))}
-                         </div>
+                                </div>
+                                
+                            </div>
+                               
+                            ))
+                         }
+                      </div>
                    </div>
              </section>
+            
+             
               </div>
              
              
              
-             }
-           
             
-            
-        
         </main>}
         <Footer></Footer>
         </>

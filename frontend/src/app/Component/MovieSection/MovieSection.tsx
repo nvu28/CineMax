@@ -2,13 +2,13 @@ import { ChevronRight, Route } from "lucide-react";
 import {  useState } from "react";
 import MovieListSkeleton from "../MovieSketon/MovieListSketon";
 import { useRouter } from "next/navigation";
-
 export default function MovieSection({title,movies,startIndex = 0,loading}: MovieSection){
     const route = useRouter()
-    const getRating =(vote:number)=>{
-        const rating = Math.round(vote*10)/10;
-        return rating;
-    }
+ const getRating =(voteaverage:number)=>{
+    if(!voteaverage) return <div>Chưa đánh giá</div>;
+    const rating = Math.round(voteaverage*10)/10;
+    return rating;
+}
      const getDate=(date:string|null)=>{
         if(!date) return"Chưa cập nhật";
     return date?.split("-")[0]

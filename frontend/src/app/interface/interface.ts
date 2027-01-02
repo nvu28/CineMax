@@ -48,7 +48,8 @@ interface Person{
 interface Credit{
     creditType:string,
     department:string,
-    person:Person
+    person:Person,
+    job:string|null,
 }
 
 interface Trailer{
@@ -71,6 +72,7 @@ interface Detail{
     runtimeMinutes:number,
     numberOfEpisodes:number,
     popularity:number,
+    job:string|null,
     genres:GenreItem[],
     countries:CountryItem[]
     trailers:Trailer[],

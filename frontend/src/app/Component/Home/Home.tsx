@@ -18,7 +18,7 @@ const [koreanMovies, setKoreanMovies] = useState([]);
 const [chineseTv,setChineseTv]=useState<Media[]>([])
 const [animeMovies, setAnimeMovies] = useState<Media[]>([]);
 const [adventure,setAdventure]=useState<Media[]>([])
-const[romaneMovie,setRomaneMovie]=useState<Media[]>([]);
+const [romaneMovie,setRomaneMovie]=useState<Media[]>([]);
 const [topRatedMovies, setTopRatedMovies] = useState<Media[]>([]);
 const [trending,setTrending]=useState<Media[]>([])
 const [tvmedia,setTvMedia]= useState<Media[]>([]);
@@ -107,7 +107,7 @@ const fetchPopular = async () => {
 fetchPopular()
 },[])
 
-   
+   console.log(tvmedia)
     return (
         <>
         <Header media={topRatedMovies.slice(18,24)}></Header>

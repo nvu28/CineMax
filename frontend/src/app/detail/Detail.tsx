@@ -359,7 +359,7 @@ getRecommend()
                                     <img src={
                             i.profilePath
                                 ? `https://image.tmdb.org/t/p/w500${i.profilePath}`
-                                : "https://images.openai.com/static-rsc-4/Cgf9_fee8E9KXOGXkScZMcZuhpoy2lQ20rxT2q9muP_NDpncaFYULqWf9cYCZnDQoRB5_c1OPWRkjeNBEzfOw2wLm65inwqEGoD0Rpy3rLe-Q2seqF6oCRU41SDHrFD0FrxdSozc7TOwkBevkKxkv1s_wbeZ-uTybApSYf9_PPL9H3inS_LB2PRhxSF5ijfq?purpose=fullsize"
+                                : "/icon/avatardefault.jpg"
                         } alt={i.name} className="rounded-full object-cover w-20 h-20" />
                         <div className="flex flex-col gap-7 text-sm">
                                 <h3 className="text-white font-bold">{i.name}</h3>

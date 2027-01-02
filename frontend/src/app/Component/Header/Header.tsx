@@ -161,9 +161,9 @@ export default function Header({media,bgColor,keyword=""}:{media:Media[],bgColor
               <div onClick={()=>clearHistory()}  style={{ backgroundImage: "url('/icon/trash.png')" }} className="cursor-pointer w-4 h-4 bg-contain"></div>
            </div>
            {history.map((h,index)=>(
-            <h3 key={index} onMouseDown={()=>{handleSearch(h)}} className="group cursor-pointer  gap-1 justify-between flex flex-wrap items-center text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 px-3 ">
+            <h3 key={index} onMouseDown={(e)=>{e.preventDefault(); handleSearch(h)}} className="group cursor-pointer  gap-1 justify-between flex flex-wrap items-center text-sm block hover:bg-[#2D2F33] hover:text-green-400 text-[rgba(255,255,255,0.7)] py-3 px-3 ">
               <span className="max-w-40 break-words line-clamp-2 ">{h}</span>
-              <span onClick={()=>{removeHistory(h)}}  style={{ backgroundImage: "url('/icon/close.png')" }} className=" w-4 h-4 bg-contain"></span>
+              <span onMouseDown={(e)=>{removeHistory(h),e.stopPropagation(),e.preventDefault()}}  style={{ backgroundImage: "url('/icon/close.png')" }} className=" w-4 h-4 bg-contain"></span>
               </h3>
            ))}
            </>):(<></>)}
